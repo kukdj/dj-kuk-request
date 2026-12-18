@@ -12,6 +12,7 @@ import { EventQr } from "@/components/admin/event-qr";
 import { RequestQueue } from "@/components/admin/request-queue";
 import { AcceptingToggle } from "@/components/admin/accepting-toggle";
 import { AutoRefresh } from "@/components/public/auto-refresh";
+import { NotificationsCard } from "@/components/admin/notifications-card";
 
 export default async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -35,7 +36,7 @@ export default async function EventDetail({ params }: { params: Promise<{ id: st
 
   return (
     <div className="animate-fade-up">
-      <AutoRefresh seconds={15} />
+      <AutoRefresh seconds={10} />
       <Link href="/admin/events" className="mb-4 inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-white"><ArrowLeft className="size-4" /> Events</Link>
       <PageHeader
         eyebrow={e.dj_name}
@@ -50,10 +51,11 @@ export default async function EventDetail({ params }: { params: Promise<{ id: st
 
       <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
         <section>
-          <h2 className="mb-3 font-display text-lg font-semibold">Live queue</h2>
+          <h2 className="mb-3 font-display text-lg font-semibold">Fila ao vivo</h2>
           <RequestQueue requests={(requests ?? []) as RequestRow[]} currency={e.currency} />
         </section>
         <aside className="space-y-6">
+          <NotificationsCard />
           <Card>
             <CardHeader><CardTitle>Share</CardTitle><CardDescription>Print it, project it, put it on the booth.</CardDescription></CardHeader>
             <CardContent><EventQr url={url} slug={e.slug} /></CardContent>

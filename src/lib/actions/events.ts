@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/supabase/server";
 import { eventSchema, type EventFormInput } from "@/lib/validations";
 import type { RequestStatus } from "@/lib/types";
+import { decideRequest } from "@/lib/requests/decide";
 import { errorMessage, type ActionResult } from "./result";
 
 const toRow = (v: z.infer<typeof eventSchema>) => ({
@@ -75,18 +76,14 @@ export async function toggleAccepting(id: string, accepting: boolean): Promise<A
   }
 }
 
-const statusSchema = z.enum(["pending", "approved", "rejected", "played"]);
-
-export async function setRequestStatus(requestId: string, status: RequestStatus): Promise<ActionResult> {
-  const parsed = statusSchema.safeParse(status);
-  if (!parsed.success || !z.uuid().safeParse(requestId).success) return { ok: false, error: "Invalid input" };
+export async function setRequestStatus(requestId: string, status: RequestStatus): Promise<ActionResult<{ message: string }>> {
   try {
     const { supabase } = await requireUser();
-    const { data, error } = await supabase.from("requests").update({ status: parsed.data }).eq("id", requestId).select("event_id").single();
-    if (error) throw error;
-    revalidatePath(`/admin/events/${data.event_id}`);
+    const res = await decideRequest(supabase, requestId, status);
+    if (!res.ok) return res;
+    revalidatePath(`/admin/events/${res.data!.eventId}`);
     revalidatePath("/admin");
-    return { ok: true };
+    return { ok: true, data: { message: res.data!.message } };
   } catch (e) {
     return { ok: false, error: errorMessage(e) };
   }

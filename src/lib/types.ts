@@ -74,6 +74,8 @@ export interface RequestRow {
   artwork_url: string | null;
   amount_cents: number;
   status: RequestStatus;
+  refund_status: "pending" | "succeeded" | "failed" | null;
+  refund_amount_cents: number | null;
   created_at: string;
   orders?: Pick<OrderRow, "requester_name" | "message" | "payment_status">;
 }

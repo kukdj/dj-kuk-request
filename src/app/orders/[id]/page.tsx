@@ -31,13 +31,15 @@ export default async function OrderPage({ params, searchParams }: Props) {
 
   const { data: requests } = await db
     .from("requests")
-    .select("id, kind, title, artist, artwork_url, status, amount_cents")
+    .select("id, kind, title, artist, artwork_url, status, amount_cents, refund_status, refund_amount_cents")
     .eq("order_id", id)
     .order("created_at");
 
   const o = order as unknown as OrderRow & { events: { name: string; slug: string; dj_name: string } };
   const items = (requests ?? []) as RequestRow[];
-  const settled = o.payment_status !== "pending" && items.every((r) => r.status === "played" || r.status === "rejected");
+  const settled =
+    o.payment_status !== "pending" &&
+    items.every((r) => r.status === "played" || (r.status === "rejected" && r.refund_status !== "pending"));
 
   return (
     <main className="noise min-h-dvh pb-20">
@@ -85,6 +87,10 @@ export default async function OrderPage({ params, searchParams }: Props) {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{r.title}</p>
                 <p className="truncate text-sm text-zinc-400">{r.artist}{r.kind === "suggestion" ? " · Sugestão" : ""}</p>
+                {r.refund_status === "succeeded" && (
+                  <p className="mt-1 text-xs text-emerald-300">Reembolsado {formatPrice(r.refund_amount_cents ?? r.amount_cents, o.currency)} — chega ao cartão em 5–10 dias</p>
+                )}
+                {r.refund_status === "pending" && <p className="mt-1 text-xs text-amber-300">Reembolso em processamento</p>}
               </div>
               <RequestBadge status={r.status} />
             </li>

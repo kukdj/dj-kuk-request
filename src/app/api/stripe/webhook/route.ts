@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { notifyNewOrder } from "@/lib/push";
 
 export const runtime = "nodejs";
 
@@ -33,6 +34,10 @@ export async function POST(req: Request) {
       .eq("stripe_session_id", session.id)
       .neq("payment_status", "paid"); // never downgrade a paid order
     if (error) throw error;
+    if (status === "paid") {
+      // Never fail the webhook because of a notification problem.
+      await notifyNewOrder(orderId).catch((e) => console.error("Notify failed", e));
+    }
   };
 
   try {
@@ -51,6 +56,14 @@ export async function POST(req: Request) {
       case "checkout.session.expired":
         await setStatus(event.data.object, "expired");
         break;
+      case "refund.updated":
+      case "refund.failed": {
+        const refund = event.data.object;
+        const map = { succeeded: "succeeded", failed: "failed", canceled: "failed" } as const;
+        const next = map[refund.status as keyof typeof map] ?? "pending";
+        await db.from("requests").update({ refund_status: next }).eq("stripe_refund_id", refund.id);
+        break;
+      }
       case "charge.refunded": {
         const charge = event.data.object;
         const pi = typeof charge.payment_intent === "string" ? charge.payment_intent : charge.payment_intent?.id;

@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getPublicEvent } from "@/lib/queries/public";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
 import { siteUrl } from "@/lib/utils";
+import { notifyNewOrder } from "@/lib/push";
 import type { SongRow } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -77,7 +78,10 @@ export async function POST(req: Request) {
   }
 
   const statusUrl = `${siteUrl()}/orders/${order.id}`;
-  if (isFree) return NextResponse.json({ orderId: order.id, url: statusUrl });
+  if (isFree) {
+    await notifyNewOrder(order.id).catch((e) => console.error("Notify failed", e));
+    return NextResponse.json({ orderId: order.id, url: statusUrl });
+  }
 
   try {
     const session = await getStripe().checkout.sessions.create(

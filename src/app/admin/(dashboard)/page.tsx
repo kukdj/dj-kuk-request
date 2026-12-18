@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/admin/page-header";
+import { NotificationsCard } from "@/components/admin/notifications-card";
 
 export default async function Overview() {
   const supabase = await createClient();
@@ -34,6 +35,8 @@ export default async function Overview() {
   return (
     <div className="animate-fade-up">
       <PageHeader eyebrow="Dashboard" title="Tonight at a glance" actions={<Button asChild><Link href="/admin/events/new">New event</Link></Button>} />
+
+      <div className="mb-6"><NotificationsCard /></div>
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {stats.map(({ label, value, icon: Icon }) => (
