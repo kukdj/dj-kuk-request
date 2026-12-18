@@ -84,6 +84,9 @@ export async function POST(req: Request) {
       {
         mode: "payment",
         locale: "pt",
+        // Song requests at a live event are not digital goods: Stripe Managed Payments
+        // (merchant of record) does not apply, and it rejects items without a tax code.
+        managed_payments: { enabled: false },
         line_items: lines.map((l) => ({
           quantity: 1,
           price_data: {
@@ -99,7 +102,7 @@ export async function POST(req: Request) {
         payment_intent_data: { metadata: { order_id: order.id }, description: `DJ KUK REQUEST · ${event.name}` },
         success_url: `${statusUrl}?checkout=success`,
         cancel_url: `${siteUrl()}/e/${event.slug}?canceled=1`,
-        expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
+        expires_at: Math.floor(Date.now() / 1000) + 45 * 60, // Stripe minimum is 30 min
       },
       { idempotencyKey: `order-${order.id}` },
     );
