@@ -45,7 +45,7 @@ export function AdminNav({ email }: { email: string }) {
           ))}
         </nav>
         <div className="mt-auto border-t border-white/5 pt-4">
-          <p className="truncate text-xs text-zinc-500">{email}</p>
+          <Link href="/admin/account" className="block truncate text-xs text-zinc-500 hover:text-white">{email}</Link>
           <button onClick={signOut} className="mt-2 flex items-center gap-2 text-sm text-zinc-400 hover:text-white">
             <LogOut className="size-4" /> Sign out
           </button>
