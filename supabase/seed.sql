@@ -33,6 +33,6 @@ begin
   select pl, id, row_number() over (order by created_at, id) from s;
 
   insert into public.events (owner_id, name, slug, dj_name, tagline, venue, playlist_id, request_price_cents, suggestion_price_cents)
-  values (dj, 'Friday Night Session', 'friday-night', 'DJ KUK', 'Your song. Your moment.', 'Club Noir', pl, 500, 800)
+  values (dj, 'Friday Night Session', 'friday-night', 'DJ KUK', 'Your song. Your moment.', 'Club Noir', pl, 100, 100)
   on conflict (slug) do nothing;
 end $$;
