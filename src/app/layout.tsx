@@ -7,7 +7,7 @@ const display = Syne({ subsets: ["latin"], variable: "--font-display", weight: [
 
 export const metadata: Metadata = {
   title: { default: "DJ KUK REQUEST", template: "%s · DJ KUK REQUEST" },
-  description: "Request songs from the DJ booth. Browse the set, pick your track, pay and follow it live.",
+  description: "Pede músicas ao DJ. Escolhe a faixa, paga e acompanha o pedido ao vivo.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
 };
 
@@ -20,7 +20,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${sans.variable} ${display.variable} dark`}>
+    <html lang="pt" className={`${sans.variable} ${display.variable} dark`}>
       <body className="min-h-dvh font-sans">{children}</body>
     </html>
   );

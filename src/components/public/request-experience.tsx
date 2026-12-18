@@ -48,7 +48,7 @@ function useStoredState<T>(key: string, initial: T) {
 
 export function RequestExperience({ event, songs, canceled }: { event: EventInfo; songs: PublicSong[]; canceled: boolean }) {
   const [query, setQuery] = useState("");
-  const [genre, setGenre] = useState<Genre | "All">("All");
+  const [genre, setGenre] = useState<Genre | "Todos">("Todos");
   const [queue, setQueue] = useStoredState<string[]>(`djkuk:queue:${event.slug}`, []);
   const [suggestions, setSuggestions] = useStoredState<Suggestion[]>(`djkuk:suggest:${event.slug}`, []);
   const [orders] = useStoredState<string[]>(`djkuk:orders:${event.slug}`, []);
@@ -63,14 +63,14 @@ export function RequestExperience({ event, songs, canceled }: { event: EventInfo
     const q = query.trim().toLowerCase();
     return songs.filter(
       (s) =>
-        (genre === "All" || s.genre === genre) &&
+        (genre === "Todos" || s.genre === genre) &&
         (!q || s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q)),
     );
   }, [songs, query, genre]);
 
   const itemCount = queuedSongs.length + suggestions.length;
   const total = queuedSongs.length * event.requestPriceCents + suggestions.length * event.suggestionPriceCents;
-  const price = (c: number) => (c === 0 ? "Free" : formatPrice(c, event.currency));
+  const price = (c: number) => (c === 0 ? "Grátis" : formatPrice(c, event.currency));
 
   function toggle(id: string) {
     setQueue((q) => (q.includes(id) ? q.filter((x) => x !== id) : q.length >= MAX_SONGS ? q : [...q, id]));
@@ -81,7 +81,7 @@ export function RequestExperience({ event, songs, canceled }: { event: EventInfo
       {canceled && (
         <div className="container">
           <p className="mb-4 rounded-xl border border-amber-400/20 bg-amber-400/5 px-4 py-3 text-sm text-amber-200">
-            Checkout canceled — your queue is still here.
+            Pagamento cancelado — a tua fila continua aqui.
           </p>
         </div>
       )}
@@ -91,17 +91,17 @@ export function RequestExperience({ event, songs, canceled }: { event: EventInfo
         <div className="glass flex items-center justify-between gap-4 rounded-2xl px-5 py-4">
           <div className="flex gap-6 text-sm">
             <div>
-              <p className="eyebrow">Request</p>
+              <p className="eyebrow">Pedido</p>
               <p className="mt-1 font-display text-lg font-semibold">{price(event.requestPriceCents)}</p>
             </div>
             <div>
-              <p className="eyebrow">Suggestion</p>
+              <p className="eyebrow">Sugestão</p>
               <p className="mt-1 font-display text-lg font-semibold">{price(event.suggestionPriceCents)}</p>
             </div>
           </div>
           {orders.length > 0 && (
             <Button asChild variant="outline" size="sm">
-              <Link href={`/orders/${orders[orders.length - 1]}`}><Receipt /> My requests</Link>
+              <Link href={`/orders/${orders[orders.length - 1]}`}><Receipt /> Os meus pedidos</Link>
             </Button>
           )}
         </div>
@@ -115,15 +115,15 @@ export function RequestExperience({ event, songs, canceled }: { event: EventInfo
             <Input
               type="search"
               inputMode="search"
-              placeholder="Search title or artist"
-              aria-label="Search songs"
+              placeholder="Pesquisar música ou artista"
+              aria-label="Pesquisar músicas"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="h-12 rounded-full pl-11"
             />
           </div>
-          <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4" role="tablist" aria-label="Genres">
-            {(["All", ...availableGenres] as const).map((g) => (
+          <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4" role="tablist" aria-label="Géneros">
+            {(["Todos", ...availableGenres] as const).map((g) => (
               <button
                 key={g}
                 role="tab"
@@ -143,7 +143,7 @@ export function RequestExperience({ event, songs, canceled }: { event: EventInfo
 
       {/* Song list */}
       <section className="container mt-4" aria-live="polite">
-        <p className="mb-3 text-xs text-zinc-500">{filtered.length} {filtered.length === 1 ? "track" : "tracks"}</p>
+        <p className="mb-3 text-xs text-zinc-500">{filtered.length} {filtered.length === 1 ? "música" : "músicas"}</p>
         {filtered.length === 0 ? (
           <EmptyState query={query} onSuggest={() => setSuggestOpen(true)} disabled={!event.acceptingRequests} />
         ) : (
@@ -189,7 +189,7 @@ export function RequestExperience({ event, songs, canceled }: { event: EventInfo
             onClick={() => setSuggestOpen(true)}
             className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-white/15 p-5 text-sm text-zinc-300 transition hover:border-white/40"
           >
-            <Lightbulb className="size-4" /> Can’t find it? Suggest a track
+            <Lightbulb className="size-4" /> Não encontras? Sugere uma música
           </button>
         )}
       </section>
@@ -203,7 +203,7 @@ export function RequestExperience({ event, songs, canceled }: { event: EventInfo
           >
             <span className="flex items-center gap-3">
               <span className="grid size-10 place-items-center rounded-full bg-black font-display text-sm font-bold text-white">{itemCount}</span>
-              <span className="font-medium">Review queue</span>
+              <span className="font-medium">Ver a minha fila</span>
             </span>
             <span className="font-display font-bold">{price(total)}</span>
           </button>
@@ -252,10 +252,10 @@ function EmptyState({ query, onSuggest, disabled }: { query: string; onSuggest: 
   return (
     <div className="grid place-items-center rounded-2xl border border-white/[0.06] bg-card px-6 py-14 text-center">
       <ListMusic className="size-8 text-zinc-600" />
-      <p className="mt-4 font-medium">{query ? `No match for “${query}”` : "No songs here yet"}</p>
-      <p className="mt-1 text-sm text-zinc-400">Suggest it and the DJ will consider adding it to the set.</p>
+      <p className="mt-4 font-medium">{query ? `Nada encontrado para “${query}”` : "Ainda não há músicas aqui"}</p>
+      <p className="mt-1 text-sm text-zinc-400">Sugere-a e o DJ pode juntá-la ao set.</p>
       {!disabled && (
-        <Button className="mt-6" onClick={onSuggest}><Lightbulb /> Suggest a track</Button>
+        <Button className="mt-6" onClick={onSuggest}><Lightbulb /> Sugerir música</Button>
       )}
     </div>
   );
@@ -288,24 +288,24 @@ function SuggestSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="p-6 sm:p-8">
-        <SheetTitle className="font-display text-2xl font-bold">Suggest a track</SheetTitle>
+        <SheetTitle className="font-display text-2xl font-bold">Sugerir música</SheetTitle>
         <SheetDescription className="mt-1 text-sm text-zinc-400">
-          Not in the set? Tell the DJ. Suggestions cost {priceLabel} and are refunded at the DJ’s discretion if declined.
+          Não está na lista? Diz ao DJ. Uma sugestão custa {priceLabel}; se for recusada, o reembolso fica ao critério do DJ.
         </SheetDescription>
         <form onSubmit={form.handleSubmit(onAdd)} className="mt-6 space-y-4" noValidate>
-          <Field label="Song title" htmlFor="sg-title" error={form.formState.errors.title?.message}>
+          <Field label="Nome da música" htmlFor="sg-title" error={form.formState.errors.title?.message}>
             <Input id="sg-title" autoComplete="off" {...form.register("title")} />
           </Field>
-          <Field label="Artist" htmlFor="sg-artist" error={form.formState.errors.artist?.message}>
+          <Field label="Artista" htmlFor="sg-artist" error={form.formState.errors.artist?.message}>
             <Input id="sg-artist" autoComplete="off" {...form.register("artist")} />
           </Field>
-          <Field label="Genre" htmlFor="sg-genre">
+          <Field label="Género" htmlFor="sg-genre">
             <Select id="sg-genre" {...form.register("genre")}>
               {GENRES.map((g) => <option key={g} value={g}>{g}</option>)}
             </Select>
           </Field>
           <Button type="submit" className="w-full" disabled={full}>
-            {full ? `Max ${MAX_SUGGESTIONS} suggestions` : "Add to queue"}
+            {full ? `Máximo de ${MAX_SUGGESTIONS} sugestões` : "Adicionar à fila"}
           </Button>
         </form>
       </SheetContent>
@@ -362,11 +362,11 @@ function QueueSheet({
           }),
         });
         const data = (await res.json()) as { url?: string; orderId?: string; error?: string };
-        if (!res.ok || !data.url || !data.orderId) throw new Error(data.error ?? "Checkout failed");
+        if (!res.ok || !data.url || !data.orderId) throw new Error(data.error ?? "O pagamento falhou");
         onDone(data.orderId);
         window.location.assign(data.url);
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Something went wrong");
+        setError(e instanceof Error ? e.message : "Algo correu mal");
       }
     });
   }
@@ -375,8 +375,8 @@ function QueueSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent>
         <div className="border-b border-white/5 p-6 pb-4">
-          <SheetTitle className="font-display text-2xl font-bold">Your queue</SheetTitle>
-          <SheetDescription className="text-sm text-zinc-400">The DJ reviews every request before it’s played.</SheetDescription>
+          <SheetTitle className="font-display text-2xl font-bold">A tua fila</SheetTitle>
+          <SheetDescription className="text-sm text-zinc-400">O DJ analisa cada pedido antes de o tocar.</SheetDescription>
         </div>
         <div className="flex-1 space-y-2 overflow-y-auto p-6">
           {songs.map((s) => (
@@ -387,7 +387,7 @@ function QueueSheet({
                 <p className="truncate text-sm text-zinc-400">{s.artist}</p>
               </div>
               <span className="text-sm tabular-nums text-zinc-300">{price(requestPrice)}</span>
-              <Button size="icon" variant="ghost" aria-label={`Remove ${s.title}`} onClick={() => onRemoveSong(s.id)}><X /></Button>
+              <Button size="icon" variant="ghost" aria-label={`Remover ${s.title}`} onClick={() => onRemoveSong(s.id)}><X /></Button>
             </div>
           ))}
           {suggestions.map((s, i) => (
@@ -395,21 +395,21 @@ function QueueSheet({
               <div className="grid size-12 shrink-0 place-items-center rounded-xl border border-dashed border-white/20"><Lightbulb className="size-4 text-zinc-400" /></div>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{s.title}</p>
-                <p className="truncate text-sm text-zinc-400">{s.artist} · Suggestion</p>
+                <p className="truncate text-sm text-zinc-400">{s.artist} · Sugestão</p>
               </div>
               <span className="text-sm tabular-nums text-zinc-300">{price(suggestionPrice)}</span>
-              <Button size="icon" variant="ghost" aria-label={`Remove ${s.title}`} onClick={() => onRemoveSuggestion(i)}><Trash2 /></Button>
+              <Button size="icon" variant="ghost" aria-label={`Remover ${s.title}`} onClick={() => onRemoveSuggestion(i)}><Trash2 /></Button>
             </div>
           ))}
-          {empty && <p className="py-10 text-center text-sm text-zinc-500">Your queue is empty.</p>}
+          {empty && <p className="py-10 text-center text-sm text-zinc-500">A tua fila está vazia.</p>}
 
           {!empty && (
             <div className="space-y-4 pt-6">
-              <Field label="Your name (optional)" htmlFor="q-name">
-                <Input id="q-name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="So the DJ can shout you out" />
+              <Field label="O teu nome (opcional)" htmlFor="q-name">
+                <Input id="q-name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="Para o DJ te mandar um abraço" />
               </Field>
-              <Field label="Message (optional)" htmlFor="q-msg">
-                <Textarea id="q-msg" maxLength={240} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Birthday? Special moment?" />
+              <Field label="Mensagem (opcional)" htmlFor="q-msg">
+                <Textarea id="q-msg" maxLength={240} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Aniversário? Momento especial?" />
               </Field>
             </div>
           )}
@@ -422,9 +422,9 @@ function QueueSheet({
           {error && <p className="mb-3 text-sm text-red-400" role="alert">{error}</p>}
           <Button size="lg" className="w-full" disabled={empty || pending} onClick={checkout}>
             {pending ? <Loader2 className="animate-spin" /> : null}
-            {total === 0 ? "Send requests" : "Checkout securely"}
+            {total === 0 ? "Enviar pedidos" : "Pagar com segurança"}
           </Button>
-          <p className="mt-3 text-center text-xs text-zinc-500">Payments processed by Stripe. Card details never touch our servers.</p>
+          <p className="mt-3 text-center text-xs text-zinc-500">Pagamento processado pelo Stripe. Os dados do cartão nunca passam pelos nossos servidores.</p>
         </div>
       </SheetContent>
     </Sheet>

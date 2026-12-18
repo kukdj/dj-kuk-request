@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { GENRES } from "./genres";
 
-const trimmed = (max: number) => z.string().trim().min(1, "Required").max(max);
+const trimmed = (max: number) => z.string().trim().min(1, "Obrigatório").max(max);
 const optionalText = (max: number) =>
   z.string().trim().max(max).optional().transform((v) => (v ? v : null));
 
@@ -16,11 +16,11 @@ export type SuggestionInput = z.input<typeof suggestionSchema>;
 
 export const checkoutSchema = z.object({
   eventSlug: z.string().trim().min(1).max(80),
-  songIds: z.array(z.uuid()).max(10, "Up to 10 songs per checkout"),
-  suggestions: z.array(suggestionSchema).max(5, "Up to 5 suggestions per checkout"),
+  songIds: z.array(z.uuid()).max(10, "Máximo de 10 músicas por pedido"),
+  suggestions: z.array(suggestionSchema).max(5, "Máximo de 5 sugestões por pedido"),
   requesterName: optionalText(60),
   message: optionalText(240),
-}).refine((v) => v.songIds.length + v.suggestions.length > 0, { message: "Your queue is empty" });
+}).refine((v) => v.songIds.length + v.suggestions.length > 0, { message: "A fila está vazia" });
 export type CheckoutInput = z.input<typeof checkoutSchema>;
 
 export const loginSchema = z.object({

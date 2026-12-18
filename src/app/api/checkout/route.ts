@@ -13,12 +13,12 @@ const fail = (error: string, status = 400) => NextResponse.json({ error }, { sta
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   const parsed = checkoutSchema.safeParse(body);
-  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Invalid request");
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Pedido inválido");
   const input = parsed.data;
 
   const event = await getPublicEvent(input.eventSlug);
-  if (!event) return fail("Event not found", 404);
-  if (!event.accepting_requests) return fail("The DJ isn’t taking requests right now", 409);
+  if (!event) return fail("Evento não encontrado", 404);
+  if (!event.accepting_requests) return fail("O DJ não está a aceitar pedidos neste momento", 409);
 
   const db = createAdminClient();
   const songIds = [...new Set(input.songIds)];
@@ -26,15 +26,15 @@ export async function POST(req: Request) {
   // Only songs from this event's playlist can be requested; prices always come from the DB.
   let songs: Pick<SongRow, "id" | "title" | "artist" | "genre" | "artwork_url">[] = [];
   if (songIds.length) {
-    if (!event.playlist_id) return fail("This event has no playlist");
+    if (!event.playlist_id) return fail("Este evento não tem playlist");
     const { data, error } = await db
       .from("playlist_songs")
       .select("songs(id, title, artist, genre, artwork_url)")
       .eq("playlist_id", event.playlist_id)
       .in("song_id", songIds);
-    if (error) return fail("Could not load songs", 500);
+    if (error) return fail("Não foi possível carregar as músicas", 500);
     songs = (data ?? []).map((r) => r.songs as unknown as SongRow);
-    if (songs.length !== songIds.length) return fail("Some songs are no longer available — refresh and try again", 409);
+    if (songs.length !== songIds.length) return fail("Algumas músicas já não estão disponíveis — atualiza a página e tenta de novo", 409);
   }
 
   const lines = [
@@ -50,8 +50,8 @@ export async function POST(req: Request) {
   const amount = lines.reduce((sum, l) => sum + l.amount_cents, 0);
   const isFree = amount === 0;
 
-  if (!isFree && !isStripeConfigured()) return fail("Payments are not configured yet", 503);
-  if (!isFree && amount < 50) return fail("Order total is below the card minimum", 400);
+  if (!isFree && !isStripeConfigured()) return fail("Os pagamentos ainda não estão configurados", 503);
+  if (!isFree && amount < 50) return fail("O total está abaixo do mínimo para pagamento com cartão", 400);
 
   const { data: order, error: orderErr } = await db
     .from("orders")
@@ -66,14 +66,14 @@ export async function POST(req: Request) {
     })
     .select("id")
     .single();
-  if (orderErr || !order) return fail("Could not create order", 500);
+  if (orderErr || !order) return fail("Não foi possível criar o pedido", 500);
 
   const { error: reqErr } = await db
     .from("requests")
     .insert(lines.map((l) => ({ ...l, order_id: order.id, event_id: event.id })));
   if (reqErr) {
     await db.from("orders").delete().eq("id", order.id);
-    return fail("Could not save requests", 500);
+    return fail("Não foi possível guardar os pedidos", 500);
   }
 
   const statusUrl = `${siteUrl()}/orders/${order.id}`;
@@ -83,13 +83,14 @@ export async function POST(req: Request) {
     const session = await getStripe().checkout.sessions.create(
       {
         mode: "payment",
+        locale: "pt",
         line_items: lines.map((l) => ({
           quantity: 1,
           price_data: {
             currency: event.currency,
             unit_amount: l.amount_cents,
             product_data: {
-              name: `${l.kind === "request" ? "Song request" : "Song suggestion"}: ${l.title}`.slice(0, 250),
+              name: `${l.kind === "request" ? "Pedido de música" : "Sugestão de música"}: ${l.title}`.slice(0, 250),
               description: `${l.artist} · ${event.name}`.slice(0, 250),
             },
           },
@@ -107,6 +108,6 @@ export async function POST(req: Request) {
   } catch (e) {
     console.error("Stripe checkout error", e);
     await db.from("orders").update({ payment_status: "failed" }).eq("id", order.id);
-    return fail("Payment provider error — please try again", 502);
+    return fail("Erro no pagamento — tenta novamente", 502);
   }
 }

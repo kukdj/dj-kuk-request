@@ -6,7 +6,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatPrice(cents: number, currency = "eur") {
-  return new Intl.NumberFormat("en", { style: "currency", currency: currency.toUpperCase() }).format(cents / 100);
+  return new Intl.NumberFormat("pt-PT", { style: "currency", currency: currency.toUpperCase() }).format(cents / 100);
 }
 
 export function slugify(input: string) {

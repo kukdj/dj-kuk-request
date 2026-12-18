@@ -12,7 +12,7 @@ import { PaymentBadge, RequestBadge } from "@/components/status-badge";
 import { AutoRefresh } from "@/components/public/auto-refresh";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Request status", robots: { index: false } };
+export const metadata: Metadata = { title: "Estado do pedido", robots: { index: false } };
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ checkout?: string }> };
 
@@ -44,7 +44,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
       {!settled && <AutoRefresh seconds={8} />}
       <header className="container flex h-16 items-center justify-between">
         <Link href={`/e/${o.events.slug}`} className="flex items-center gap-2 text-sm text-zinc-400 hover:text-white">
-          <ArrowLeft className="size-4" /> Back to {o.events.name}
+          <ArrowLeft className="size-4" /> Voltar a {o.events.name}
         </Link>
         <Logo compact />
       </header>
@@ -54,24 +54,24 @@ export default async function OrderPage({ params, searchParams }: Props) {
           <div className="mb-8 flex items-start gap-3 rounded-2xl border border-emerald-400/20 bg-emerald-400/5 p-4">
             <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-300" />
             <p className="text-sm text-emerald-100">
-              Thanks{o.requester_name ? `, ${o.requester_name}` : ""}! Your requests are with {o.events.dj_name}. Keep this page open to follow them live.
+              Obrigado{o.requester_name ? `, ${o.requester_name}` : ""}! Os teus pedidos já estão com {o.events.dj_name}. Mantém esta página aberta para acompanhar ao vivo.
             </p>
           </div>
         )}
 
-        <p className="eyebrow">Order #{o.id.slice(0, 8)}</p>
+        <p className="eyebrow">Pedido #{o.id.slice(0, 8)}</p>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-          <h1 className="font-display text-4xl font-extrabold tracking-tight">Your requests</h1>
+          <h1 className="font-display text-4xl font-extrabold tracking-tight">Os teus pedidos</h1>
           <div className="text-right">
             <PaymentBadge status={o.payment_status} />
             <p className="mt-2 font-display text-xl font-semibold">
-              {o.amount_cents === 0 ? "Free" : formatPrice(o.amount_cents, o.currency)}
+              {o.amount_cents === 0 ? "Grátis" : formatPrice(o.amount_cents, o.currency)}
             </p>
           </div>
         </div>
 
         {o.payment_status === "pending" && (
-          <p className="mt-4 text-sm text-zinc-400">Confirming your payment with Stripe — this usually takes a few seconds.</p>
+          <p className="mt-4 text-sm text-zinc-400">A confirmar o pagamento com o Stripe — normalmente demora poucos segundos.</p>
         )}
 
         <ul className="mt-8 space-y-2">
@@ -84,13 +84,13 @@ export default async function OrderPage({ params, searchParams }: Props) {
               )}
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{r.title}</p>
-                <p className="truncate text-sm text-zinc-400">{r.artist}{r.kind === "suggestion" ? " · Suggestion" : ""}</p>
+                <p className="truncate text-sm text-zinc-400">{r.artist}{r.kind === "suggestion" ? " · Sugestão" : ""}</p>
               </div>
               <RequestBadge status={r.status} />
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-center text-xs text-zinc-500">This page updates automatically.</p>
+        <p className="mt-6 text-center text-xs text-zinc-500">Esta página atualiza automaticamente.</p>
       </section>
     </main>
   );
