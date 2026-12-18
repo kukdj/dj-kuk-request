@@ -1,0 +1,41 @@
+import Link from "next/link";
+import { ListMusic } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/admin/page-header";
+import { NewPlaylist } from "@/components/admin/new-playlist";
+
+export default async function PlaylistsPage() {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("playlists")
+    .select("id, name, description, playlist_songs(count)")
+    .order("created_at", { ascending: false });
+  const playlists = (data ?? []) as { id: string; name: string; description: string | null; playlist_songs: { count: number }[] }[];
+
+  return (
+    <div className="animate-fade-up">
+      <PageHeader eyebrow="Manage" title="Playlists" description="Group songs into sets, then attach a set to an event." actions={<NewPlaylist />} />
+      {playlists.length === 0 ? (
+        <Card className="grid place-items-center p-12 text-center">
+          <ListMusic className="size-8 text-zinc-600" />
+          <p className="mt-4 font-medium">No playlists yet</p>
+          <p className="mt-1 text-sm text-zinc-400">Create one, then add songs from your library.</p>
+        </Card>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {playlists.map((p) => (
+            <Link key={p.id} href={`/admin/playlists/${p.id}`}>
+              <Card className="h-full p-5 transition hover:border-white/20">
+                <ListMusic className="size-5 text-zinc-500" />
+                <p className="mt-6 truncate font-display text-lg font-semibold">{p.name}</p>
+                <p className="mt-1 line-clamp-2 text-sm text-zinc-400">{p.description ?? "\u00a0"}</p>
+                <p className="mt-4 text-xs text-zinc-500">{p.playlist_songs[0]?.count ?? 0} songs</p>
+              </Card>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

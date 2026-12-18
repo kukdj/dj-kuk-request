@@ -1,0 +1,68 @@
+import { z } from "zod";
+import { GENRES } from "./genres";
+
+const trimmed = (max: number) => z.string().trim().min(1, "Required").max(max);
+const optionalText = (max: number) =>
+  z.string().trim().max(max).optional().transform((v) => (v ? v : null));
+
+export const genreSchema = z.enum(GENRES);
+
+export const suggestionSchema = z.object({
+  title: trimmed(120),
+  artist: trimmed(120),
+  genre: genreSchema.default("Other"),
+});
+export type SuggestionInput = z.input<typeof suggestionSchema>;
+
+export const checkoutSchema = z.object({
+  eventSlug: z.string().trim().min(1).max(80),
+  songIds: z.array(z.uuid()).max(10, "Up to 10 songs per checkout"),
+  suggestions: z.array(suggestionSchema).max(5, "Up to 5 suggestions per checkout"),
+  requesterName: optionalText(60),
+  message: optionalText(240),
+}).refine((v) => v.songIds.length + v.suggestions.length > 0, { message: "Your queue is empty" });
+export type CheckoutInput = z.input<typeof checkoutSchema>;
+
+export const loginSchema = z.object({
+  email: z.email("Enter a valid email"),
+  password: z.string().min(8, "At least 8 characters"),
+});
+export type LoginInput = z.infer<typeof loginSchema>;
+
+const centsFromEuros = z.coerce
+  .number({ message: "Enter a price" })
+  .min(0, "Must be 0 or more")
+  .max(1000, "Max 1000")
+  .transform((v) => Math.round(v * 100));
+
+export const eventSchema = z.object({
+  name: trimmed(100),
+  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Lowercase letters, numbers and dashes").max(60),
+  djName: trimmed(60),
+  tagline: optionalText(140),
+  venue: optionalText(100),
+  startsAt: z.string().trim().optional().transform((v) => (v ? new Date(v).toISOString() : null)),
+  playlistId: z.string().trim().optional().transform((v) => (v ? v : null)).pipe(z.uuid().nullable()),
+  requestPrice: centsFromEuros,
+  suggestionPrice: centsFromEuros,
+  currency: z.enum(["eur", "usd", "gbp", "brl"]),
+  isActive: z.boolean(),
+  acceptingRequests: z.boolean(),
+});
+export type EventFormInput = z.input<typeof eventSchema>;
+
+export const playlistSchema = z.object({
+  name: trimmed(80),
+  description: optionalText(240),
+});
+export type PlaylistFormInput = z.input<typeof playlistSchema>;
+
+export const songSchema = z.object({
+  title: trimmed(120),
+  artist: trimmed(120),
+  genre: genreSchema,
+  artworkUrl: z.string().trim().optional().transform((v) => (v ? v : null)).pipe(z.url().nullable()),
+  bpm: z.union([z.literal(""), z.coerce.number().int().min(40).max(220)]).optional()
+    .transform((v) => (typeof v === "number" ? v : null)),
+});
+export type SongFormInput = z.input<typeof songSchema>;
