@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { fetchAll } from "@/lib/supabase/paginate";
 import type { EventRow, PublicSong } from "@/lib/types";
 
 export type PublicEvent = Pick<
@@ -27,11 +28,14 @@ export const getPublicEvent = cache(async (slug: string): Promise<PublicEvent | 
 export async function getEventSongs(playlistId: string | null): Promise<PublicSong[]> {
   if (!playlistId) return [];
   const db = createAdminClient();
-  const { data, error } = await db
-    .from("playlist_songs")
-    .select("position, songs(id, title, artist, genre, artwork_url, bpm)")
-    .eq("playlist_id", playlistId)
-    .order("position");
-  if (error) throw error;
-  return (data ?? []).map((r) => r.songs as unknown as PublicSong).filter(Boolean);
+  const rows = await fetchAll<{ songs: unknown }>((from, to) =>
+    db
+      .from("playlist_songs")
+      .select("position, songs(id, title, artist, genre, artwork_url, bpm)")
+      .eq("playlist_id", playlistId)
+      .order("position")
+      .order("song_id")
+      .range(from, to),
+  );
+  return rows.map((r) => r.songs as PublicSong).filter(Boolean);
 }

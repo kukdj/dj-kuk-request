@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ListMusic } from "lucide-react";
+import { FolderOpen, ListMusic } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/admin/page-header";
@@ -15,12 +16,13 @@ export default async function PlaylistsPage() {
 
   return (
     <div className="animate-fade-up">
-      <PageHeader eyebrow="Manage" title="Playlists" description="Group songs into sets, then attach a set to an event." actions={<NewPlaylist />} />
+      <PageHeader eyebrow="Manage" title="Playlists" description="Group songs into sets, then attach a set to an event." actions={<><Button asChild variant="secondary"><Link href="/admin/playlists/import"><FolderOpen /> Importar do computador</Link></Button><NewPlaylist /></>} />
       {playlists.length === 0 ? (
         <Card className="grid place-items-center p-12 text-center">
           <ListMusic className="size-8 text-zinc-600" />
           <p className="mt-4 font-medium">No playlists yet</p>
-          <p className="mt-1 text-sm text-zinc-400">Create one, then add songs from your library.</p>
+          <p className="mt-1 text-sm text-zinc-400">Cria uma, ou importa uma pasta de músicas do teu computador.</p>
+          <Button asChild className="mt-6"><Link href="/admin/playlists/import"><FolderOpen /> Importar do computador</Link></Button>
         </Card>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
