@@ -11,7 +11,14 @@ type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ cancel
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const event = await getPublicEvent((await params).slug);
-  return event ? { title: `${event.name} — Pede uma música`, description: event.tagline ?? undefined } : { title: "Evento não encontrado" };
+  return event
+    ? {
+        title: `${event.name} — Pede uma música`,
+        description: event.tagline ?? undefined,
+        manifest: `/e/${event.slug}/manifest.webmanifest`,
+        appleWebApp: { capable: true, title: "DJ KUK", statusBarStyle: "black-translucent" },
+      }
+    : { title: "Evento não encontrado" };
 }
 
 export default async function EventPage({ params, searchParams }: Props) {

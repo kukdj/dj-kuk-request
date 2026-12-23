@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
-import { OpenAlert, Welcome, useEventStatus } from "@/components/public/welcome";
+import { NotifyMe, NotifyPrompt, OpenAlert, Welcome, useEventStatus, useWatch } from "@/components/public/welcome";
 
 type Suggestion = { title: string; artist: string; genre: Genre };
 type EventInfo = {
@@ -114,19 +114,25 @@ export function RequestExperience({
     wasAccepting.current = event.acceptingRequests;
   }, [event.acceptingRequests]);
   const listRef = useRef<HTMLDivElement>(null);
+  const watch = useWatch(event.slug, event.acceptingRequests);
 
   function toggle(id: string) {
     setQueue((q) => (q.includes(id) ? q.filter((x) => x !== id) : q.length >= MAX_SONGS ? q : [...q, id]));
   }
 
-  const alert = alertOpen && <OpenAlert eventName={event.name} onStart={start} onClose={() => setAlertOpen(false)} />;
+  const alert = (
+    <>
+      {alertOpen && <OpenAlert eventName={event.name} onStart={start} onClose={() => setAlertOpen(false)} />}
+      {!event.acceptingRequests && <NotifyPrompt slug={event.slug} watch={watch} />}
+    </>
+  );
 
   // Before we know (first paint), show the welcome screen: it is what most guests see.
   if (!started) {
     return (
       <>
         {alert}
-        <Welcome slug={event.slug} accepting={event.acceptingRequests} priceLabel={price(event.requestPriceCents)} onStart={start} />
+        <Welcome watch={watch} accepting={event.acceptingRequests} priceLabel={price(event.requestPriceCents)} onStart={start} />
       </>
     );
   }
@@ -137,9 +143,10 @@ export function RequestExperience({
       <div ref={listRef} className="scroll-mt-4" />
       {!event.acceptingRequests && (
         <div className="container">
-          <p className="mb-4 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-zinc-300">
-            Os pedidos ainda estão fechados. Podes ver as músicas; avisamos-te aqui quando o DJ abrir.
-          </p>
+          <div className="mb-4 space-y-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-zinc-300">
+            <p>Os pedidos ainda estão fechados. Podes ver as músicas enquanto esperas.</p>
+            <NotifyMe watch={watch} compact />
+          </div>
         </div>
       )}
       {canceled && (
