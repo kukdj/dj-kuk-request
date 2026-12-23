@@ -8,10 +8,11 @@ export type PublicEvent = Pick<
   EventRow,
   | "id" | "name" | "slug" | "dj_name" | "tagline" | "venue" | "starts_at" | "cover_url"
   | "accepting_requests" | "request_price_cents" | "suggestion_price_cents" | "currency" | "playlist_id"
+  | "all_songs" | "owner_id"
 >;
 
 const EVENT_COLUMNS =
-  "id, name, slug, dj_name, tagline, venue, starts_at, cover_url, accepting_requests, request_price_cents, suggestion_price_cents, currency, playlist_id";
+  "id, name, slug, dj_name, tagline, venue, starts_at, cover_url, accepting_requests, request_price_cents, suggestion_price_cents, currency, playlist_id, all_songs, owner_id";
 
 export const getPublicEvent = cache(async (slug: string): Promise<PublicEvent | null> => {
   const db = createAdminClient();
@@ -25,9 +26,23 @@ export const getPublicEvent = cache(async (slug: string): Promise<PublicEvent | 
   return data as PublicEvent | null;
 });
 
-export async function getEventSongs(playlistId: string | null): Promise<PublicSong[]> {
-  if (!playlistId) return [];
+/** Songs guests can request: the DJ's whole library, or the event's playlist in order. */
+export async function getEventSongs(event: Pick<PublicEvent, "all_songs" | "owner_id" | "playlist_id">): Promise<PublicSong[]> {
   const db = createAdminClient();
+  if (event.all_songs) {
+    return fetchAll<PublicSong>((from, to) =>
+      db
+        .from("songs")
+        .select("id, title, artist, genre, artwork_url, bpm")
+        .eq("owner_id", event.owner_id)
+        .order("artist")
+        .order("title")
+        .order("id")
+        .range(from, to),
+    );
+  }
+  const playlistId = event.playlist_id;
+  if (!playlistId) return [];
   const rows = await fetchAll<{ songs: unknown }>((from, to) =>
     db
       .from("playlist_songs")

@@ -40,6 +40,7 @@ supabase db push --remote --yes      # apply new files in supabase/migrations/
 - **Notifications:** web push (VAPID keys in env), `public/sw.js` with "Aceitar" / "Recusar e reembolsar" actions → `/api/admin/requests/[id]`.
 - **Import:** `/admin/playlists/import` reads audio tags in the browser (`music-metadata`). Audio files are never uploaded. Genre mapping is in `src/lib/import/genre-map.ts`.
 - **Opening requests:** new events start closed. The DJ taps "Começar pedidos" (`src/components/admin/accepting-toggle.tsx`) on the dashboard, the event list or the event page. Guests see a welcome screen with "Pedir música" (`src/components/public/welcome.tsx`); while requests are closed they can tap "Avisa-me quando abrir" (web push, stored in `event_watchers`, sent once and then deleted) and the open page checks `/api/events/[slug]` and shows an alert as soon as requests open.
+- **Event songs:** an event offers either one playlist (`playlist_id`) or the whole library (`all_songs = true`, "Todas as músicas da biblioteca" in the form). `getEventSongs` and `/api/checkout` both respect this.
 - Supabase returns at most 1000 rows per query: use `fetchAll` from `src/lib/supabase/paginate.ts` for lists.
 
 ## Language

@@ -42,7 +42,8 @@ export const eventSchema = z.object({
   tagline: optionalText(140),
   venue: optionalText(100),
   startsAt: z.string().trim().optional().transform((v) => (v ? new Date(v).toISOString() : null)),
-  playlistId: z.string().trim().optional().transform((v) => (v ? v : null)).pipe(z.uuid().nullable()),
+  /** A playlist id, or "library" for every song in the DJ's library. */
+  playlistId: z.string().trim().optional().transform((v) => (v ? v : null)).pipe(z.union([z.literal("library"), z.uuid()]).nullable()),
   requestPrice: centsFromEuros,
   suggestionPrice: centsFromEuros,
   currency: z.enum(["eur", "usd", "gbp", "brl"]),

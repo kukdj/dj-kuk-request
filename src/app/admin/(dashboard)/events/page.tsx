@@ -40,7 +40,7 @@ export default async function EventsPage() {
                 <dl className="mt-6 grid grid-cols-3 gap-2 text-xs">
                   <div><dt className="text-zinc-500">Pedido</dt><dd className="mt-1 font-medium">{formatPrice(e.request_price_cents, e.currency)}</dd></div>
                   <div><dt className="text-zinc-500">Sugestão</dt><dd className="mt-1 font-medium">{formatPrice(e.suggestion_price_cents, e.currency)}</dd></div>
-                  <div><dt className="text-zinc-500">Playlist</dt><dd className="mt-1 truncate font-medium">{e.playlists?.name ?? "—"}</dd></div>
+                  <div><dt className="text-zinc-500">Músicas</dt><dd className="mt-1 truncate font-medium">{e.all_songs ? "Biblioteca toda" : e.playlists?.name ?? "—"}</dd></div>
                 </dl>
                 {e.is_active && (
                   <div className="relative mt-5 flex justify-start"><AcceptingToggle id={e.id} accepting={e.accepting_requests} size="sm" className="items-start" /></div>

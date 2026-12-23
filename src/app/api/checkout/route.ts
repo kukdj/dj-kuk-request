@@ -24,17 +24,27 @@ export async function POST(req: Request) {
   const db = createAdminClient();
   const songIds = [...new Set(input.songIds)];
 
-  // Only songs from this event's playlist can be requested; prices always come from the DB.
+  // Only songs offered by this event (its playlist, or the DJ's library) can be requested; prices always come from the DB.
   let songs: Pick<SongRow, "id" | "title" | "artist" | "genre" | "artwork_url">[] = [];
   if (songIds.length) {
-    if (!event.playlist_id) return fail("Este evento não tem playlist");
-    const { data, error } = await db
-      .from("playlist_songs")
-      .select("songs(id, title, artist, genre, artwork_url)")
-      .eq("playlist_id", event.playlist_id)
-      .in("song_id", songIds);
-    if (error) return fail("Não foi possível carregar as músicas", 500);
-    songs = (data ?? []).map((r) => r.songs as unknown as SongRow);
+    if (event.all_songs) {
+      const { data, error } = await db
+        .from("songs")
+        .select("id, title, artist, genre, artwork_url")
+        .eq("owner_id", event.owner_id)
+        .in("id", songIds);
+      if (error) return fail("Não foi possível carregar as músicas", 500);
+      songs = data ?? [];
+    } else {
+      if (!event.playlist_id) return fail("Este evento não tem músicas para pedir");
+      const { data, error } = await db
+        .from("playlist_songs")
+        .select("songs(id, title, artist, genre, artwork_url)")
+        .eq("playlist_id", event.playlist_id)
+        .in("song_id", songIds);
+      if (error) return fail("Não foi possível carregar as músicas", 500);
+      songs = (data ?? []).map((r) => r.songs as unknown as SongRow);
+    }
     if (songs.length !== songIds.length) return fail("Algumas músicas já não estão disponíveis — atualiza a página e tenta de novo", 409);
   }
 

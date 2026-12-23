@@ -26,7 +26,7 @@ export default async function EventPage({ params, searchParams }: Props) {
   const { canceled, aberto } = await searchParams;
   const event = await getPublicEvent(slug);
   if (!event) notFound();
-  const songs = await getEventSongs(event.playlist_id);
+  const songs = await getEventSongs(event);
 
   const date = event.starts_at
     ? new Intl.DateTimeFormat("pt-PT", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(event.starts_at))

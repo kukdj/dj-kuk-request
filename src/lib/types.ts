@@ -15,6 +15,7 @@ export interface EventRow {
   tagline: string | null;
   cover_url: string | null;
   playlist_id: string | null;
+  all_songs: boolean;
   is_active: boolean;
   accepting_requests: boolean;
   request_price_cents: number;

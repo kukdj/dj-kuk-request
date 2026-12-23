@@ -33,7 +33,7 @@ export function EventForm({ event, playlists }: { event?: EventRow; playlists: {
       tagline: event?.tagline ?? "",
       venue: event?.venue ?? "",
       startsAt: toLocalInput(event?.starts_at ?? null),
-      playlistId: event?.playlist_id ?? "",
+      playlistId: event?.all_songs ? "library" : event?.playlist_id ?? "",
       requestPrice: event ? event.request_price_cents / 100 : 1,
       suggestionPrice: event ? event.suggestion_price_cents / 100 : 1,
       currency: (event?.currency as EventFormInput["currency"]) ?? "eur",
@@ -84,10 +84,11 @@ export function EventForm({ event, playlists }: { event?: EventRow; playlists: {
       <Field label="Começa às" htmlFor="startsAt" error={errors.startsAt?.message}>
         <Input id="startsAt" type="datetime-local" {...register("startsAt")} />
       </Field>
-      <Field label="Playlist" htmlFor="playlistId" error={errors.playlistId?.message} className="sm:col-span-2"
-        hint={playlists.length ? "Músicas que os convidados podem pedir" : "Cria primeiro uma playlist para os convidados verem músicas"}>
+      <Field label="Músicas do evento" htmlFor="playlistId" error={errors.playlistId?.message} className="sm:col-span-2"
+        hint="Músicas que os convidados podem pedir">
         <Select id="playlistId" {...register("playlistId")}>
-          <option value="">Sem playlist (só sugestões)</option>
+          <option value="library">Todas as músicas da biblioteca</option>
+          <option value="">Sem músicas (só sugestões)</option>
           {playlists.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </Select>
       </Field>
