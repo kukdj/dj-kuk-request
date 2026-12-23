@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BarChart3, Heart, MonitorPlay } from "lucide-react";
+import { ArrowLeft, BarChart3, FileImage, Heart, MonitorPlay } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import type { EventRow, RequestRow } from "@/lib/types";
 import { siteUrl } from "@/lib/utils";
@@ -69,9 +69,10 @@ export default async function EventDetail({ params }: { params: Promise<{ id: st
           <RequestQueue requests={(requests ?? []) as RequestRow[]} currency={e.currency} />
         </section>
         <aside className="space-y-6">
-          <div className="grid grid-cols-2 gap-2">
-            <Button asChild variant="secondary"><a href={`/e/${e.slug}/ecra`} target="_blank" rel="noreferrer"><MonitorPlay /> Ecrã</a></Button>
-            <Button asChild variant="secondary"><Link href={`/admin/events/${e.id}/resumo`}><BarChart3 /> Resumo</Link></Button>
+          <div className="grid grid-cols-3 gap-2">
+            <Button asChild variant="secondary" className="px-2"><a href={`/e/${e.slug}/ecra`} target="_blank" rel="noreferrer"><MonitorPlay /> Ecrã</a></Button>
+            <Button asChild variant="secondary" className="px-2"><a href={`/e/${e.slug}/flyer`} target="_blank" rel="noreferrer"><FileImage /> Flyer</a></Button>
+            <Button asChild variant="secondary" className="px-2"><Link href={`/admin/events/${e.id}/resumo`}><BarChart3 /> Resumo</Link></Button>
           </div>
           <NotificationsCard />
           <Card>

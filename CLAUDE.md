@@ -44,7 +44,7 @@ supabase db push --remote --yes      # apply new files in supabase/migrations/
 - **Guests have no account:** each phone gets an anonymous id (`getGuestToken`, `src/lib/guest-client.ts`) sent with checkout, votes and gift codes. It drives the per-person limit (`events.max_songs_per_guest`, default 3; declined requests don't count; checked in `/api/checkout` via `getGuestUsage`).
 - **Party features:** priority requests (`priority_price_cents`, 0 = off; queue shows them first), gift codes (`promo_codes`, claimed atomically by the `redeem_promo` SQL function, given back by `release_promo` when a checkout expires/fails), free ❤️ votes (`song_votes`), hidden genres and no repeats per event, "a tocar agora" = latest `played_at` (set by a trigger).
 - **Guest notifications for their own order:** `/api/orders/[id]/watch` stores `order_watchers`; `decideRequest` calls `notifyGuestRequest` on accept / play / decline.
-- **Projector screen:** `/e/[slug]/ecra` (public). **Event summary + CSV:** `/admin/events/[id]/resumo`.
+- **Projector screen:** `/e/[slug]/ecra` (public). **Printable A4 flyer:** `/e/[slug]/flyer` (QR + real prices, print CSS; "Flyer" button on each event). **Event summary + CSV:** `/admin/events/[id]/resumo`.
 - **Guest language:** pt / en dictionary in `src/lib/i18n.ts`; `guestLang()` picks ?lang=, the PT/EN cookie, then the phone language. The DJ dashboard stays Portuguese.
 - Supabase returns at most 1000 rows per query: use `fetchAll` from `src/lib/supabase/paginate.ts` for lists.
 

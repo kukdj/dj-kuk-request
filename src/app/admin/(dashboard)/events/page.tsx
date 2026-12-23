@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus, QrCode } from "lucide-react";
+import { FileImage, Plus, QrCode } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import type { EventRow } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
@@ -43,7 +43,10 @@ export default async function EventsPage() {
                   <div><dt className="text-zinc-500">Músicas</dt><dd className="mt-1 truncate font-medium">{e.all_songs ? "Biblioteca toda" : e.playlists?.name ?? "—"}</dd></div>
                 </dl>
                 {e.is_active && (
-                  <div className="relative mt-5 flex justify-start"><AcceptingToggle id={e.id} accepting={e.accepting_requests} size="sm" className="items-start" /></div>
+                  <div className="relative mt-5 flex flex-wrap items-start gap-2">
+                    <AcceptingToggle id={e.id} accepting={e.accepting_requests} size="sm" className="items-start" />
+                    <Button asChild size="sm" variant="secondary"><a href={`/e/${e.slug}/flyer`} target="_blank" rel="noreferrer"><FileImage /> Flyer</a></Button>
+                  </div>
                 )}
             </Card>
           ))}
