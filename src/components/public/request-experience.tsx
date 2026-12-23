@@ -304,7 +304,7 @@ export function RequestExperience({
               const votes = Math.max((live.voteCounts[song.id] ?? 0) + (voteDelta[song.id] ?? 0), 0);
               const voted = myVotes.includes(song.id);
               return (
-                <li key={song.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }}>
+                <li key={song.id} className="min-w-0 animate-fade-up" style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }}>
                   <div
                     className={cn(
                       "flex items-center gap-1 rounded-2xl border p-2.5 pr-2 transition-all",
@@ -600,7 +600,7 @@ function QueueSheet({
                   )}
                   style={{ marginLeft: "3.75rem" }}
                 >
-                  <Zap className="size-3.5" /> {prioritySet.has(s.id) ? tr.priorityTag : tr.priorityToggle(priorityLabel)}
+                  <Zap className="size-3.5" /> {prioritySet.has(s.id) ? tr.pricePriority : tr.priorityToggle(priorityLabel)}
                 </button>
               )}
             </div>
