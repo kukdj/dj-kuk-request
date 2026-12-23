@@ -19,6 +19,7 @@ import { OpenAlert, Welcome, useEventStatus } from "@/components/public/welcome"
 type Suggestion = { title: string; artist: string; genre: Genre };
 type EventInfo = {
   slug: string;
+  name: string;
   acceptingRequests: boolean;
   requestPriceCents: number;
   suggestionPriceCents: number;
@@ -118,7 +119,7 @@ export function RequestExperience({
     setQueue((q) => (q.includes(id) ? q.filter((x) => x !== id) : q.length >= MAX_SONGS ? q : [...q, id]));
   }
 
-  const alert = alertOpen && <OpenAlert onStart={start} onClose={() => setAlertOpen(false)} />;
+  const alert = alertOpen && <OpenAlert eventName={event.name} onStart={start} onClose={() => setAlertOpen(false)} />;
 
   // Before we know (first paint), show the welcome screen: it is what most guests see.
   if (!started) {

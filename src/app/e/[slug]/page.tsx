@@ -47,6 +47,7 @@ export default async function EventPage({ params, searchParams }: Props) {
       <RequestExperience
         event={{
           slug: event.slug,
+          name: event.name,
           acceptingRequests: event.accepting_requests,
           requestPriceCents: event.request_price_cents,
           suggestionPriceCents: event.suggestion_price_cents,

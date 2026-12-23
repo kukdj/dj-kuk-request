@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, BellRing, Loader2, Music2, PartyPopper, X } from "lucide-react";
+import { Bell, BellRing, Loader2, Music2, PartyPopper } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 
 function urlBase64ToUint8Array(base64: string) {
   const padding = "=".repeat((4 - (base64.length % 4)) % 4);
@@ -39,23 +40,40 @@ export function useEventStatus(slug: string, accepting: boolean) {
   }, [slug, accepting, router]);
 }
 
-/** Big banner + vibration when requests open while the guest is on the page. */
-export function OpenAlert({ onStart, onClose }: { onStart: () => void; onClose: () => void }) {
+/** Pop-up in the middle of the screen (+ vibration, + system notification if allowed) when requests open. */
+export function OpenAlert({ onStart, onClose, eventName }: { onStart: () => void; onClose: () => void; eventName: string }) {
   useEffect(() => {
-    try { navigator.vibrate?.([200, 100, 200]); } catch {}
-  }, []);
+    try { navigator.vibrate?.([300, 120, 300, 120, 300]); } catch {}
+    // Also show the phone's own pop-up when the guest allowed notifications (useful if the tab is in the background).
+    (async () => {
+      try {
+        if (!("Notification" in window) || Notification.permission !== "granted" || !("serviceWorker" in navigator)) return;
+        const reg = await navigator.serviceWorker.getRegistration();
+        await reg?.showNotification("Já podes pedir músicas! 🎶", {
+          body: `Os pedidos estão abertos em ${eventName}.`,
+          tag: "requests-open",
+          icon: "/icon-192.png",
+          badge: "/badge-96.png",
+          data: { url: window.location.pathname },
+        });
+      } catch {}
+    })();
+  }, [eventName]);
+
   return (
-    <div className="fixed inset-x-0 top-0 z-50 p-4 pt-[max(1rem,env(safe-area-inset-top))]" role="alert">
-      <div className="mx-auto flex max-w-lg animate-fade-up items-center gap-4 rounded-2xl bg-emerald-400 p-4 text-black shadow-[0_20px_60px_-10px_rgba(52,211,153,0.6)]">
-        <PartyPopper className="size-7 shrink-0" />
-        <div className="min-w-0 flex-1">
-          <p className="font-display text-lg font-bold leading-tight">Os pedidos estão abertos!</p>
-          <p className="text-sm">Já podes pedir as tuas músicas.</p>
+    <Sheet open onOpenChange={(o) => { if (!o) onClose(); }}>
+      <SheetContent side="center" className="items-center p-8 text-center">
+        <div className="grid size-20 place-items-center rounded-full bg-emerald-400/15">
+          <PartyPopper className="size-10 text-emerald-300" />
         </div>
-        <Button size="sm" className="bg-black text-white hover:bg-black/80" onClick={onStart}>Pedir</Button>
-        <button aria-label="Fechar aviso" className="p-1 opacity-70 hover:opacity-100" onClick={onClose}><X className="size-4" /></button>
-      </div>
-    </div>
+        <SheetTitle className="mt-6 font-display text-3xl font-extrabold leading-tight">Os pedidos estão abertos!</SheetTitle>
+        <SheetDescription className="mt-2 text-zinc-300">Já podes pedir as tuas músicas ao DJ.</SheetDescription>
+        <Button size="lg" onClick={onStart} className="mt-8 h-16 w-full bg-emerald-400 text-lg font-bold text-black hover:bg-emerald-300">
+          <Music2 className="!size-5" /> Pedir música
+        </Button>
+        <button onClick={onClose} className="mt-4 text-sm text-zinc-400 hover:text-white">Agora não</button>
+      </SheetContent>
+    </Sheet>
   );
 }
 

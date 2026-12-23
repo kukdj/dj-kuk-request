@@ -19,7 +19,7 @@ export type PushPayload = {
   title: string;
   body: string;
   tag?: string;
-  data?: { url?: string; requestId?: string; actions?: boolean };
+  data?: { url?: string; requestId?: string; actions?: boolean; sticky?: boolean };
 };
 
 type Subscription = { id: string; endpoint: string; p256dh: string; auth: string };
@@ -68,7 +68,7 @@ export async function notifyEventOpened(eventId: string) {
       title: "Já podes pedir músicas! 🎶",
       body: `${event.dj_name} abriu os pedidos em ${event.name}. Toca para escolher a tua.`,
       tag: `open-${event.slug}`,
-      data: { url: `/e/${event.slug}?aberto=1` },
+      data: { url: `/e/${event.slug}?aberto=1`, sticky: true },
     },
     async () => {},
   );

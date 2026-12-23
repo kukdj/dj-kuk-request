@@ -1,4 +1,4 @@
-/* DJ KUK REQUEST — service worker for DJ push notifications */
+/* DJ KUK REQUEST — service worker for DJ and guest push notifications */
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 
@@ -12,8 +12,8 @@ self.addEventListener("push", (event) => {
     renotify: Boolean(payload.tag),
     icon: "/icon-192.png",
     badge: "/badge-96.png",
-    vibrate: [120, 60, 120],
-    requireInteraction: Boolean(data.actions),
+    vibrate: data.sticky ? [300, 120, 300, 120, 300] : [120, 60, 120],
+    requireInteraction: Boolean(data.actions || data.sticky),
     data,
     actions: data.actions && data.requestId
       ? [{ action: "approve", title: "Aceitar" }, { action: "reject", title: "Recusar e reembolsar" }]
