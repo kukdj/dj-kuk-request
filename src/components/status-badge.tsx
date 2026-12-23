@@ -1,25 +1,17 @@
 import { Badge } from "@/components/ui/badge";
+import { t, type Lang } from "@/lib/i18n";
 import type { PaymentStatus, RequestStatus } from "@/lib/types";
 
-const PAYMENT: Record<PaymentStatus, { label: string; variant: "success" | "warning" | "danger" | "muted" }> = {
-  pending: { label: "A aguardar pagamento", variant: "warning" },
-  paid: { label: "Pago", variant: "success" },
-  free: { label: "Grátis", variant: "success" },
-  failed: { label: "Pagamento falhou", variant: "danger" },
-  expired: { label: "Pagamento expirou", variant: "muted" },
-  refunded: { label: "Reembolsado", variant: "muted" },
+const PAYMENT: Record<PaymentStatus, "success" | "warning" | "danger" | "muted"> = {
+  pending: "warning", paid: "success", free: "success", failed: "danger", expired: "muted", refunded: "muted",
+};
+const REQUEST: Record<RequestStatus, "success" | "warning" | "danger" | "muted" | "default"> = {
+  pending: "warning", approved: "success", rejected: "danger", played: "default",
 };
 
-const REQUEST: Record<RequestStatus, { label: string; variant: "success" | "warning" | "danger" | "muted" | "default" }> = {
-  pending: { label: "Em análise", variant: "warning" },
-  approved: { label: "Aprovado", variant: "success" },
-  rejected: { label: "Recusado", variant: "danger" },
-  played: { label: "Já tocou", variant: "default" },
-};
-
-export const PaymentBadge = ({ status }: { status: PaymentStatus }) => (
-  <Badge variant={PAYMENT[status].variant}>{PAYMENT[status].label}</Badge>
+export const PaymentBadge = ({ status, lang = "pt" }: { status: PaymentStatus; lang?: Lang }) => (
+  <Badge variant={PAYMENT[status]}>{t(lang)[`pay_${status}`]}</Badge>
 );
-export const RequestBadge = ({ status }: { status: RequestStatus }) => (
-  <Badge variant={REQUEST[status].variant}>{REQUEST[status].label}</Badge>
+export const RequestBadge = ({ status, lang = "pt" }: { status: RequestStatus; lang?: Lang }) => (
+  <Badge variant={REQUEST[status]}>{t(lang)[`req_${status}`]}</Badge>
 );

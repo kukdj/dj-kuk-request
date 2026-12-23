@@ -41,10 +41,15 @@ supabase db push --remote --yes      # apply new files in supabase/migrations/
 - **Import:** `/admin/playlists/import` reads audio tags in the browser (`music-metadata`). Audio files are never uploaded. Genre mapping is in `src/lib/import/genre-map.ts`.
 - **Opening requests:** new events start closed. The DJ taps "Começar pedidos" (`src/components/admin/accepting-toggle.tsx`) on the dashboard, the event list or the event page. Guests see a welcome screen with "Pedir música" (`src/components/public/welcome.tsx`); while requests are closed they can tap "Avisa-me quando abrir" (web push, stored in `event_watchers`, sent once and then deleted) and the open page checks `/api/events/[slug]` and shows an alert as soon as requests open.
 - **Event songs:** an event offers either one playlist (`playlist_id`) or the whole library (`all_songs = true`, "Todas as músicas da biblioteca" in the form). `getEventSongs` and `/api/checkout` both respect this.
+- **Guests have no account:** each phone gets an anonymous id (`getGuestToken`, `src/lib/guest-client.ts`) sent with checkout, votes and gift codes. It drives the per-person limit (`events.max_songs_per_guest`, default 3; declined requests don't count; checked in `/api/checkout` via `getGuestUsage`).
+- **Party features:** priority requests (`priority_price_cents`, 0 = off; queue shows them first), gift codes (`promo_codes`, claimed atomically by the `redeem_promo` SQL function, given back by `release_promo` when a checkout expires/fails), free ❤️ votes (`song_votes`), hidden genres and no repeats per event, "a tocar agora" = latest `played_at` (set by a trigger).
+- **Guest notifications for their own order:** `/api/orders/[id]/watch` stores `order_watchers`; `decideRequest` calls `notifyGuestRequest` on accept / play / decline.
+- **Projector screen:** `/e/[slug]/ecra` (public). **Event summary + CSV:** `/admin/events/[id]/resumo`.
+- **Guest language:** pt / en dictionary in `src/lib/i18n.ts`; `guestLang()` picks ?lang=, the PT/EN cookie, then the phone language. The DJ dashboard stays Portuguese.
 - Supabase returns at most 1000 rows per query: use `fetchAll` from `src/lib/supabase/paginate.ts` for lists.
 
 ## Language
-- Everything is European Portuguese (pt-PT): guest pages and all admin screens. Genre values stay in English in the DB; show them with `genreLabel()` from `src/lib/genres.ts`. Adding a genre = new `alter type public.genre add value` migration + `GENRES`/labels in `src/lib/genres.ts` + a rule in `src/lib/import/genre-map.ts`.
+- The DJ dashboard is European Portuguese (pt-PT). Guest pages are pt-PT or English (`src/lib/i18n.ts`): every new guest text needs both. Genre values stay in English in the DB; show them with `genreLabel()` from `src/lib/genres.ts`. Adding a genre = new `alter type public.genre add value` migration + `GENRES`/labels in `src/lib/genres.ts` + a rule in `src/lib/import/genre-map.ts`.
 - Talk to the owner in Portuguese, including questions and command descriptions.
 
 ## Ideas not done yet

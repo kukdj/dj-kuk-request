@@ -34,6 +34,11 @@ export async function POST(req: Request) {
       .eq("stripe_session_id", session.id)
       .neq("payment_status", "paid"); // never downgrade a paid order
     if (error) throw error;
+    if (status !== "paid") {
+      // An unpaid order gives its gift code back.
+      const { error: relErr } = await db.rpc("release_promo", { p_order: orderId });
+      if (relErr) console.error("Release promo failed", relErr);
+    }
     if (status === "paid") {
       // Never fail the webhook because of a notification problem.
       await notifyNewOrder(orderId).catch((e) => console.error("Notify failed", e));

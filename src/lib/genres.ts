@@ -30,4 +30,5 @@ const LABELS: Partial<Record<Genre, string>> = {
   Brazilian: "Brasileira",
   Other: "Outro",
 };
-export const genreLabel = (g: string) => LABELS[g as Genre] ?? g;
+/** Genre name for display: Portuguese by default; English shows the stored value ("Other", "Latin"…). */
+export const genreLabel = (g: string, lang: "pt" | "en" = "pt") => (lang === "en" ? g : LABELS[g as Genre] ?? g);

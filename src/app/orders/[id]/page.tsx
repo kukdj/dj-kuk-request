@@ -10,9 +10,15 @@ import { Logo } from "@/components/brand/logo";
 import { Artwork } from "@/components/artwork";
 import { PaymentBadge, RequestBadge } from "@/components/status-badge";
 import { AutoRefresh } from "@/components/public/auto-refresh";
+import { FollowOrder } from "@/components/public/follow-order";
+import { LangSwitch } from "@/components/public/welcome";
+import { guestLang } from "@/lib/guest-lang";
+import { isLang, t } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Estado do pedido", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: t(await guestLang()).orderTitle, robots: { index: false } };
+}
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ checkout?: string }> };
 
@@ -24,31 +30,34 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const db = createAdminClient();
   const { data: order } = await db
     .from("orders")
-    .select("id, amount_cents, currency, payment_status, requester_name, created_at, events(name, slug, dj_name)")
+    .select("id, amount_cents, currency, payment_status, requester_name, lang, created_at, events(name, slug, dj_name)")
     .eq("id", id)
     .maybeSingle();
   if (!order) notFound();
 
   const { data: requests } = await db
     .from("requests")
-    .select("id, kind, title, artist, artwork_url, status, amount_cents, refund_status, refund_amount_cents")
+    .select("id, kind, title, artist, artwork_url, status, amount_cents, refund_status, refund_amount_cents, priority")
     .eq("order_id", id)
     .order("created_at");
 
-  const o = order as unknown as OrderRow & { events: { name: string; slug: string; dj_name: string } };
+  const o = order as unknown as OrderRow & { lang: string; events: { name: string; slug: string; dj_name: string } };
+  const lang = await guestLang(undefined, isLang(o.lang) ? o.lang : undefined);
+  const tr = t(lang);
   const items = (requests ?? []) as RequestRow[];
   const settled =
     o.payment_status !== "pending" &&
     items.every((r) => r.status === "played" || (r.status === "rejected" && r.refund_status !== "pending"));
+  const active = (o.payment_status === "paid" || o.payment_status === "free") && items.some((r) => r.status === "pending" || r.status === "approved");
 
   return (
-    <main className="noise min-h-dvh pb-20">
+    <main className="noise min-h-dvh pb-20" lang={lang}>
       {!settled && <AutoRefresh seconds={8} />}
       <header className="container flex h-16 items-center justify-between">
         <Link href={`/e/${o.events.slug}`} className="flex items-center gap-2 text-sm text-zinc-400 hover:text-white">
-          <ArrowLeft className="size-4" /> Voltar a {o.events.name}
+          <ArrowLeft className="size-4" /> {tr.backTo(o.events.name)}
         </Link>
-        <Logo compact />
+        <div className="flex items-center gap-3"><Logo compact /><LangSwitch lang={lang} /></div>
       </header>
 
       <section className="container max-w-2xl animate-fade-up pt-8">
@@ -56,24 +65,24 @@ export default async function OrderPage({ params, searchParams }: Props) {
           <div className="mb-8 flex items-start gap-3 rounded-2xl border border-emerald-400/20 bg-emerald-400/5 p-4">
             <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-300" />
             <p className="text-sm text-emerald-100">
-              Obrigado{o.requester_name ? `, ${o.requester_name}` : ""}! Os teus pedidos já estão com {o.events.dj_name}. Mantém esta página aberta para acompanhar ao vivo.
+              {tr.thanks(o.requester_name, o.events.dj_name)}
             </p>
           </div>
         )}
 
-        <p className="eyebrow">Pedido #{o.id.slice(0, 8)}</p>
+        <p className="eyebrow">{tr.orderNo(o.id.slice(0, 8))}</p>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-          <h1 className="font-display text-4xl font-extrabold tracking-tight">Os teus pedidos</h1>
+          <h1 className="font-display text-4xl font-extrabold tracking-tight">{tr.yourRequests}</h1>
           <div className="text-right">
-            <PaymentBadge status={o.payment_status} />
+            <PaymentBadge status={o.payment_status} lang={lang} />
             <p className="mt-2 font-display text-xl font-semibold">
-              {o.amount_cents === 0 ? "Grátis" : formatPrice(o.amount_cents, o.currency)}
+              {o.amount_cents === 0 ? tr.free : formatPrice(o.amount_cents, o.currency)}
             </p>
           </div>
         </div>
 
         {o.payment_status === "pending" && (
-          <p className="mt-4 text-sm text-zinc-400">A confirmar o pagamento com o Stripe — normalmente demora poucos segundos.</p>
+          <p className="mt-4 text-sm text-zinc-400">{tr.confirming}</p>
         )}
 
         <ul className="mt-8 space-y-2">
@@ -86,17 +95,18 @@ export default async function OrderPage({ params, searchParams }: Props) {
               )}
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{r.title}</p>
-                <p className="truncate text-sm text-zinc-400">{r.artist}{r.kind === "suggestion" ? " · Sugestão" : ""}</p>
+                <p className="truncate text-sm text-zinc-400">{r.artist}{r.kind === "suggestion" ? ` · ${tr.suggestionTag}` : ""}{r.priority ? ` · ${tr.priorityTag}` : ""}</p>
                 {r.refund_status === "succeeded" && (
-                  <p className="mt-1 text-xs text-emerald-300">Reembolsado {formatPrice(r.refund_amount_cents ?? r.amount_cents, o.currency)} — chega ao cartão em 5–10 dias</p>
+                  <p className="mt-1 text-xs text-emerald-300">{tr.refunded(formatPrice(r.refund_amount_cents ?? r.amount_cents, o.currency))}</p>
                 )}
-                {r.refund_status === "pending" && <p className="mt-1 text-xs text-amber-300">Reembolso em processamento</p>}
+                {r.refund_status === "pending" && <p className="mt-1 text-xs text-amber-300">{tr.refundPending}</p>}
               </div>
-              <RequestBadge status={r.status} />
+              <RequestBadge status={r.status} lang={lang} />
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-center text-xs text-zinc-500">Esta página atualiza automaticamente.</p>
+        {active && <FollowOrder orderId={o.id} lang={lang} />}
+        <p className="mt-6 text-center text-xs text-zinc-500">{tr.autoRefresh}</p>
       </section>
     </main>
   );

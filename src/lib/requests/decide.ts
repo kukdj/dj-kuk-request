@@ -6,6 +6,7 @@ import { getStripe } from "@/lib/stripe";
 import type { RequestStatus } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
 import type { ActionResult } from "@/lib/actions/result";
+import { notifyGuestRequest } from "@/lib/push";
 
 const statusSchema = z.enum(["pending", "approved", "rejected", "played"]);
 
@@ -86,5 +87,9 @@ export async function decideRequest(
 
   const { error: statusErr } = await supabase.from("requests").update({ status: parsed.data }).eq("id", req.id);
   if (statusErr) return { ok: false, error: statusErr.message };
+  if (parsed.data !== "pending") {
+    // Never fail a decision because of a notification problem.
+    await notifyGuestRequest(req.id, parsed.data).catch((e) => console.error("Guest notify failed", e));
+  }
   return { ok: true, data: { eventId: req.event_id, message } };
 }

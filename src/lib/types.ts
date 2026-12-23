@@ -20,6 +20,10 @@ export interface EventRow {
   accepting_requests: boolean;
   request_price_cents: number;
   suggestion_price_cents: number;
+  priority_price_cents: number;
+  max_songs_per_guest: number;
+  hidden_genres: Genre[];
+  block_repeats: boolean;
   currency: string;
   created_at: string;
 }
@@ -77,6 +81,8 @@ export interface RequestRow {
   status: RequestStatus;
   refund_status: "pending" | "succeeded" | "failed" | null;
   refund_amount_cents: number | null;
+  priority: boolean;
+  played_at: string | null;
   created_at: string;
   orders?: Pick<OrderRow, "requester_name" | "message" | "payment_status">;
 }

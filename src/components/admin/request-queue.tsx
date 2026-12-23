@@ -2,7 +2,7 @@
 
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Disc3, Lightbulb, Loader2, RotateCcw, Undo2, X } from "lucide-react";
+import { Check, Disc3, Lightbulb, Loader2, RotateCcw, Undo2, X, Zap } from "lucide-react";
 import { setRequestStatus } from "@/lib/actions/events";
 import type { RequestRow, RequestStatus } from "@/lib/types";
 import { cn, formatPrice } from "@/lib/utils";
@@ -79,7 +79,14 @@ export function RequestQueue({ requests, currency }: { requests: RequestRow[]; c
     });
   }
 
-  const list = optimistic.filter((r) => r.status === tab);
+  // Priority requests first in "Por decidir" and "A seguir"; most recent first once done.
+  const list = optimistic
+    .filter((r) => r.status === tab)
+    .sort((a, b) =>
+      tab === "pending" || tab === "approved"
+        ? Number(b.priority) - Number(a.priority) || a.created_at.localeCompare(b.created_at)
+        : (b.played_at ?? b.created_at).localeCompare(a.played_at ?? a.created_at),
+    );
   const count = (s: RequestStatus) => optimistic.filter((r) => r.status === s).length;
 
   return (
@@ -106,7 +113,7 @@ export function RequestQueue({ requests, currency }: { requests: RequestRow[]; c
           const paid = r.orders?.payment_status === "paid" && r.amount_cents > 0;
           const refunded = r.refund_status === "succeeded" || r.refund_status === "pending";
           return (
-            <li key={r.id} className="animate-fade-up rounded-2xl border border-white/[0.06] bg-card p-3">
+            <li key={r.id} className={cn("animate-fade-up rounded-2xl border bg-card p-3", r.priority ? "border-amber-300/40" : "border-white/[0.06]")}>
               <div className="flex items-center gap-3">
                 {r.kind === "suggestion" ? (
                   <div className="grid size-14 shrink-0 place-items-center rounded-xl border border-dashed border-white/20"><Lightbulb className="size-5 text-zinc-400" /></div>
@@ -117,6 +124,7 @@ export function RequestQueue({ requests, currency }: { requests: RequestRow[]; c
                   <p className="truncate font-medium">{r.title}</p>
                   <p className="truncate text-sm text-zinc-400">{r.artist}{r.genre ? ` · ${genreLabel(r.genre)}` : ""}</p>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-zinc-500">
+                    {r.priority && <span className="flex items-center gap-1 font-semibold text-amber-300"><Zap className="size-3" /> Prioritário</span>}
                     {r.kind === "suggestion" && <span className="text-amber-300">Sugestão</span>}
                     <span>{r.amount_cents ? formatPrice(r.amount_cents, currency) : "Grátis"}</span>
                     {r.orders?.requester_name && <span>· de {r.orders.requester_name}</span>}

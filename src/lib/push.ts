@@ -2,6 +2,7 @@ import "server-only";
 import { sendNotification, setVapidDetails, WebPushError } from "web-push";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formatPrice } from "@/lib/utils";
+import { LANGS, isLang, t } from "@/lib/i18n";
 
 let configured = false;
 function configure() {
@@ -60,19 +61,59 @@ export async function notifyEventOpened(eventId: string) {
   const db = createAdminClient();
   const { data: event } = await db.from("events").select("name, slug, dj_name, is_active").eq("id", eventId).maybeSingle();
   if (!event?.is_active) return { sent: 0 };
-  const { data: subs } = await db.from("event_watchers").select("id, endpoint, p256dh, auth").eq("event_id", eventId).limit(5000);
+  const { data: subs } = await db.from("event_watchers").select("id, endpoint, p256dh, auth, lang").eq("event_id", eventId).limit(5000);
   if (!subs?.length) return { sent: 0 };
-  const sent = await sendToAll(
-    subs,
-    {
-      title: "Já podes pedir músicas! 🎶",
-      body: `${event.dj_name} abriu os pedidos em ${event.name}. Toca para escolher a tua.`,
-      tag: `open-${event.slug}`,
-      data: { url: `/e/${event.slug}?aberto=1`, sticky: true },
-    },
-    async () => {},
-  );
+  let sent = 0;
+  for (const lang of LANGS) {
+    const group = subs.filter((s) => (isLang(s.lang) ? s.lang : "pt") === lang);
+    if (!group.length) continue;
+    const tr = t(lang);
+    sent += await sendToAll(
+      group,
+      {
+        title: tr.pushOpenTitle,
+        body: tr.pushOpenBody(event.dj_name, event.name),
+        tag: `open-${event.slug}`,
+        data: { url: `/e/${event.slug}?aberto=1`, sticky: true },
+      },
+      async () => {},
+    );
+  }
   await db.from("event_watchers").delete().in("id", subs.map((s) => s.id));
+  return { sent };
+}
+
+/** Tells the guest who asked (on their order page) that a song was accepted, played or declined. */
+export async function notifyGuestRequest(requestId: string, status: "approved" | "played" | "rejected") {
+  if (!configure()) return { sent: 0 };
+  const db = createAdminClient();
+  const { data } = await db
+    .from("requests")
+    .select("title, order_id, refund_status, refund_amount_cents, orders!inner(currency, events!inner(slug))")
+    .eq("id", requestId)
+    .maybeSingle();
+  if (!data) return { sent: 0 };
+  const r = data as unknown as {
+    title: string; order_id: string; refund_status: string | null; refund_amount_cents: number | null;
+    orders: { currency: string; events: { slug: string } };
+  };
+  const { data: subs } = await db.from("order_watchers").select("id, endpoint, p256dh, auth, lang").eq("order_id", r.order_id);
+  if (!subs?.length) return { sent: 0 };
+  let sent = 0;
+  for (const lang of LANGS) {
+    const group = subs.filter((s) => (isLang(s.lang) ? s.lang : "pt") === lang);
+    if (!group.length) continue;
+    const tr = t(lang);
+    const refunded = r.refund_amount_cents && r.refund_status !== "failed" ? formatPrice(r.refund_amount_cents, r.orders.currency) : null;
+    const payload: PushPayload =
+      status === "approved"
+        ? { title: tr.pushApprovedTitle, body: tr.pushApprovedBody(r.title), tag: `mine-${requestId}` }
+        : status === "played"
+          ? { title: tr.pushPlayedTitle, body: tr.pushPlayedBody(r.title), tag: `mine-${requestId}`, data: { sticky: true } }
+          : { title: tr.pushRejectedTitle, body: tr.pushRejectedBody(r.title, refunded), tag: `mine-${requestId}` };
+    payload.data = { ...payload.data, url: `/orders/${r.order_id}` };
+    sent += await sendToAll(group, payload, (id) => db.from("order_watchers").delete().eq("id", id));
+  }
   return { sent };
 }
 
