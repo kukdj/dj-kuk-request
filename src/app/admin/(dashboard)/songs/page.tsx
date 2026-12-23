@@ -13,7 +13,7 @@ export default async function SongsPage() {
   const data = await fetchAll<SongRow>((from, to) => supabase.from("songs").select("*").order("created_at", { ascending: false }).order("id").range(from, to));
   return (
     <div className="animate-fade-up">
-      <PageHeader eyebrow="Library" title="Songs" description="Your crate. Add tracks once, reuse them in any playlist."
+      <PageHeader eyebrow="Biblioteca" title="Músicas" description="A tua coleção. Adiciona cada música uma vez e usa-a em qualquer playlist."
         actions={<Button asChild variant="secondary"><Link href="/admin/playlists/import"><FolderOpen /> Importar do computador</Link></Button>} />
       <SongLibrary songs={data} userId={user!.id} />
     </div>

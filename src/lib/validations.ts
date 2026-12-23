@@ -24,20 +24,20 @@ export const checkoutSchema = z.object({
 export type CheckoutInput = z.input<typeof checkoutSchema>;
 
 export const loginSchema = z.object({
-  email: z.email("Enter a valid email"),
-  password: z.string().min(8, "At least 8 characters"),
+  email: z.email("Indica um email válido"),
+  password: z.string().min(8, "Pelo menos 8 caracteres"),
 });
 export type LoginInput = z.infer<typeof loginSchema>;
 
 const centsFromEuros = z.coerce
-  .number({ message: "Enter a price" })
-  .min(0, "Must be 0 or more")
-  .max(1000, "Max 1000")
+  .number({ message: "Indica um preço" })
+  .min(0, "Tem de ser 0 ou mais")
+  .max(1000, "Máximo 1000")
   .transform((v) => Math.round(v * 100));
 
 export const eventSchema = z.object({
   name: trimmed(100),
-  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Lowercase letters, numbers and dashes").max(60),
+  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Só letras minúsculas, números e hífens").max(60),
   djName: trimmed(60),
   tagline: optionalText(140),
   venue: optionalText(100),

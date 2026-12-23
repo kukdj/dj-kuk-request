@@ -14,3 +14,14 @@ export const GENRES = [
 ] as const;
 
 export type Genre = (typeof GENRES)[number];
+
+/** Portuguese names shown in the app; the DB keeps the English values. */
+const LABELS: Partial<Record<Genre, string>> = {
+  Commercial: "Comercial",
+  "80s": "Anos 80",
+  "90s": "Anos 90",
+  "2000s": "Anos 2000",
+  Latin: "Latina",
+  Other: "Outro",
+};
+export const genreLabel = (g: string) => LABELS[g as Genre] ?? g;

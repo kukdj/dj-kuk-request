@@ -6,6 +6,7 @@ import { Check, Disc3, Lightbulb, Loader2, RotateCcw, Undo2, X } from "lucide-re
 import { setRequestStatus } from "@/lib/actions/events";
 import type { RequestRow, RequestStatus } from "@/lib/types";
 import { cn, formatPrice } from "@/lib/utils";
+import { genreLabel } from "@/lib/genres";
 import { Artwork } from "@/components/artwork";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -114,7 +115,7 @@ export function RequestQueue({ requests, currency }: { requests: RequestRow[]; c
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{r.title}</p>
-                  <p className="truncate text-sm text-zinc-400">{r.artist}{r.genre ? ` · ${r.genre}` : ""}</p>
+                  <p className="truncate text-sm text-zinc-400">{r.artist}{r.genre ? ` · ${genreLabel(r.genre)}` : ""}</p>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-zinc-500">
                     {r.kind === "suggestion" && <span className="text-amber-300">Sugestão</span>}
                     <span>{r.amount_cents ? formatPrice(r.amount_cents, currency) : "Grátis"}</span>

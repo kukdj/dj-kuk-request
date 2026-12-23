@@ -16,11 +16,11 @@ export default async function PlaylistsPage() {
 
   return (
     <div className="animate-fade-up">
-      <PageHeader eyebrow="Manage" title="Playlists" description="Group songs into sets, then attach a set to an event." actions={<><Button asChild variant="secondary"><Link href="/admin/playlists/import"><FolderOpen /> Importar do computador</Link></Button><NewPlaylist /></>} />
+      <PageHeader eyebrow="Gerir" title="Playlists" description="Agrupa músicas em sets e liga um set a um evento." actions={<><Button asChild variant="secondary"><Link href="/admin/playlists/import"><FolderOpen /> Importar do computador</Link></Button><NewPlaylist /></>} />
       {playlists.length === 0 ? (
         <Card className="grid place-items-center p-12 text-center">
           <ListMusic className="size-8 text-zinc-600" />
-          <p className="mt-4 font-medium">No playlists yet</p>
+          <p className="mt-4 font-medium">Ainda não há playlists</p>
           <p className="mt-1 text-sm text-zinc-400">Cria uma, ou importa uma pasta de músicas do teu computador.</p>
           <Button asChild className="mt-6"><Link href="/admin/playlists/import"><FolderOpen /> Importar do computador</Link></Button>
         </Card>
@@ -32,7 +32,7 @@ export default async function PlaylistsPage() {
                 <ListMusic className="size-5 text-zinc-500" />
                 <p className="mt-6 truncate font-display text-lg font-semibold">{p.name}</p>
                 <p className="mt-1 line-clamp-2 text-sm text-zinc-400">{p.description ?? "\u00a0"}</p>
-                <p className="mt-4 text-xs text-zinc-500">{p.playlist_songs[0]?.count ?? 0} songs</p>
+                <p className="mt-4 text-xs text-zinc-500">{p.playlist_songs[0]?.count ?? 0} músicas</p>
               </Card>
             </Link>
           ))}

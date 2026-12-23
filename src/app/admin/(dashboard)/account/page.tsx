@@ -10,9 +10,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   return (
     <div className="max-w-lg animate-fade-up">
       <PageHeader
-        eyebrow="Account"
-        title={setup ? "Set your password" : "Account"}
-        description={setup ? "Choose a password to sign in to your DJ dashboard." : user?.email}
+        eyebrow="Conta"
+        title={setup ? "Define a tua palavra-passe" : "Conta"}
+        description={setup ? "Escolhe uma palavra-passe para entrares no painel do DJ." : user?.email}
       />
       <Card className="p-5 sm:p-8"><PasswordForm setup={Boolean(setup)} /></Card>
     </div>

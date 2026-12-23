@@ -37,13 +37,13 @@ export default async function EventDetail({ params }: { params: Promise<{ id: st
   return (
     <div className="animate-fade-up">
       <AutoRefresh seconds={10} />
-      <Link href="/admin/events" className="mb-4 inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-white"><ArrowLeft className="size-4" /> Events</Link>
+      <Link href="/admin/events" className="mb-4 inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-white"><ArrowLeft className="size-4" /> Eventos</Link>
       <PageHeader
         eyebrow={e.dj_name}
         title={e.name}
         actions={
           <div className="flex items-center gap-3">
-            {!e.is_active && <Badge variant="muted">Hidden</Badge>}
+            {!e.is_active && <Badge variant="muted">Oculto</Badge>}
             <AcceptingToggle id={e.id} accepting={e.accepting_requests} />
           </div>
         }
@@ -57,14 +57,14 @@ export default async function EventDetail({ params }: { params: Promise<{ id: st
         <aside className="space-y-6">
           <NotificationsCard />
           <Card>
-            <CardHeader><CardTitle>Share</CardTitle><CardDescription>Print it, project it, put it on the booth.</CardDescription></CardHeader>
+            <CardHeader><CardTitle>Partilhar</CardTitle><CardDescription>Imprime, projeta ou põe na cabine.</CardDescription></CardHeader>
             <CardContent><EventQr url={url} slug={e.slug} /></CardContent>
           </Card>
         </aside>
       </div>
 
       <Card className="mt-10">
-        <CardHeader><CardTitle>Event settings</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Definições do evento</CardTitle></CardHeader>
         <CardContent><EventForm event={e} playlists={playlists ?? []} /></CardContent>
       </Card>
     </div>

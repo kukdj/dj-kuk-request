@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, Check, Loader2, Plus, Search, Trash2, X } from "luc
 import { addSongsToPlaylist, deletePlaylist, removeSongFromPlaylist, reorderPlaylist, updatePlaylist } from "@/lib/actions/playlists";
 import type { PlaylistRow, SongRow } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { genreLabel } from "@/lib/genres";
 import { Artwork } from "@/components/artwork";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -36,7 +37,7 @@ export function PlaylistEditor({ playlist, songs, library }: { playlist: Playlis
     start(async () => {
       setError(null);
       const res = await fn();
-      if (!res.ok) setError(res.error ?? "Failed");
+      if (!res.ok) setError(res.error ?? "Falhou");
       router.refresh();
     });
 
@@ -44,31 +45,31 @@ export function PlaylistEditor({ playlist, songs, library }: { playlist: Playlis
     <div className="grid gap-6 xl:grid-cols-[1fr_300px]">
       <section>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-lg font-semibold">{order.length} songs</h2>
+          <h2 className="font-display text-lg font-semibold">{order.length} {order.length === 1 ? "música" : "músicas"}</h2>
           <div className="flex gap-2">
             {dirty && (
               <Button size="sm" disabled={pending} onClick={() => run(async () => { const r = await reorderPlaylist(playlist.id, order.map((s) => s.id)); if (r.ok) setDirty(false); return r; })}>
-                {pending ? <Loader2 className="animate-spin" /> : <Check />} Save order
+                {pending ? <Loader2 className="animate-spin" /> : <Check />} Guardar ordem
               </Button>
             )}
-            <Button size="sm" variant="secondary" onClick={() => setPickerOpen(true)}><Plus /> Add songs</Button>
+            <Button size="sm" variant="secondary" onClick={() => setPickerOpen(true)}><Plus /> Adicionar músicas</Button>
           </div>
         </div>
         {error && <p className="mb-3 text-sm text-red-400" role="alert">{error}</p>}
         <Card className="divide-y divide-white/5">
-          {order.length === 0 && <p className="p-10 text-center text-sm text-zinc-400">Empty playlist. Add songs from your library.</p>}
+          {order.length === 0 && <p className="p-10 text-center text-sm text-zinc-400">Playlist vazia. Adiciona músicas da tua biblioteca.</p>}
           {order.map((s, i) => (
             <div key={s.id} className="flex items-center gap-3 p-3">
               <span className="w-6 text-right text-xs tabular-nums text-zinc-500">{i + 1}</span>
               <Artwork src={s.artwork_url} alt={`${s.title} — ${s.artist}`} className="size-11 shrink-0" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{s.title}</p>
-                <p className="truncate text-xs text-zinc-400">{s.artist} · {s.genre}</p>
+                <p className="truncate text-xs text-zinc-400">{s.artist} · {genreLabel(s.genre)}</p>
               </div>
               <div className="flex">
-                <Button size="icon" variant="ghost" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp /></Button>
-                <Button size="icon" variant="ghost" aria-label="Move down" disabled={i === order.length - 1} onClick={() => move(i, 1)}><ArrowDown /></Button>
-                <Button size="icon" variant="ghost" aria-label={`Remove ${s.title}`} onClick={() => run(() => removeSongFromPlaylist(playlist.id, s.id))}><X /></Button>
+                <Button size="icon" variant="ghost" aria-label="Subir" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp /></Button>
+                <Button size="icon" variant="ghost" aria-label="Descer" disabled={i === order.length - 1} onClick={() => move(i, 1)}><ArrowDown /></Button>
+                <Button size="icon" variant="ghost" aria-label={`Remover ${s.title}`} onClick={() => run(() => removeSongFromPlaylist(playlist.id, s.id))}><X /></Button>
               </div>
             </div>
           ))}
@@ -77,17 +78,17 @@ export function PlaylistEditor({ playlist, songs, library }: { playlist: Playlis
 
       <aside>
         <Card className="space-y-3 p-5">
-          <p className="text-sm font-medium">Rename</p>
+          <p className="text-sm font-medium">Mudar o nome</p>
           <Input value={name} onChange={(e) => setName(e.target.value)} />
           <Button size="sm" variant="secondary" disabled={pending || !name.trim() || name === playlist.name}
-            onClick={() => run(() => updatePlaylist(playlist.id, { name, description: playlist.description ?? "" }))}>Save name</Button>
+            onClick={() => run(() => updatePlaylist(playlist.id, { name, description: playlist.description ?? "" }))}>Guardar nome</Button>
           <hr className="border-white/5" />
           <Button size="sm" variant="ghost" className="text-red-400" disabled={pending}
             onClick={() => {
-              if (!window.confirm("Delete this playlist? Songs stay in your library.")) return;
+              if (!window.confirm("Apagar esta playlist? As músicas ficam na tua biblioteca.")) return;
               start(async () => { const r = await deletePlaylist(playlist.id); if (r.ok) router.push("/admin/playlists"); else setError(r.error); });
             }}>
-            <Trash2 /> Delete playlist
+            <Trash2 /> Apagar playlist
           </Button>
         </Card>
       </aside>
@@ -119,15 +120,15 @@ function SongPicker({ open, onOpenChange, library, existing, onAdd, pending }: {
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent>
         <div className="space-y-3 border-b border-white/5 p-6">
-          <SheetTitle className="font-display text-2xl font-bold">Add songs</SheetTitle>
-          <SheetDescription className="text-sm text-zinc-400">From your library ({list.length} available)</SheetDescription>
+          <SheetTitle className="font-display text-2xl font-bold">Adicionar músicas</SheetTitle>
+          <SheetDescription className="text-sm text-zinc-400">Da tua biblioteca ({list.length} disponíveis)</SheetDescription>
           <div className="relative">
             <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
-            <Input className="pl-11" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} />
+            <Input className="pl-11" placeholder="Pesquisar" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
         </div>
         <div className="flex-1 overflow-y-auto p-3">
-          {list.length === 0 && <p className="p-8 text-center text-sm text-zinc-500">No more songs. Add some in the Songs tab.</p>}
+          {list.length === 0 && <p className="p-8 text-center text-sm text-zinc-500">Não há mais músicas. Adiciona algumas no separador Músicas.</p>}
           {list.map((s) => {
             const on = picked.includes(s.id);
             return (
@@ -136,7 +137,7 @@ function SongPicker({ open, onOpenChange, library, existing, onAdd, pending }: {
                 <Artwork src={s.artwork_url} alt={`${s.title} — ${s.artist}`} className="size-10 shrink-0" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{s.title}</span>
-                  <span className="block truncate text-xs text-zinc-400">{s.artist} · {s.genre}</span>
+                  <span className="block truncate text-xs text-zinc-400">{s.artist} · {genreLabel(s.genre)}</span>
                 </span>
                 <span className={cn("grid size-6 place-items-center rounded-full border", on ? "border-white bg-white text-black" : "border-white/20")}>{on && <Check className="size-3.5" />}</span>
               </button>
@@ -145,7 +146,7 @@ function SongPicker({ open, onOpenChange, library, existing, onAdd, pending }: {
         </div>
         <div className="border-t border-white/5 p-6">
           <Button className="w-full" disabled={!picked.length || pending} onClick={() => onAdd(picked)}>
-            {pending && <Loader2 className="animate-spin" />} Add {picked.length || ""} {picked.length === 1 ? "song" : "songs"}
+            {pending && <Loader2 className="animate-spin" />} Adicionar {picked.length || ""} {picked.length === 1 ? "música" : "músicas"}
           </Button>
         </div>
       </SheetContent>

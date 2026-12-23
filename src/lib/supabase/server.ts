@@ -24,6 +24,6 @@ export async function createClient() {
 export async function requireUser() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error("Not authenticated");
+  if (!user) throw new Error("Sessão expirada — entra de novo");
   return { supabase, user };
 }

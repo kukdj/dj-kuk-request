@@ -8,10 +8,10 @@ import { cn } from "@/lib/utils";
 import { Logo } from "@/components/brand/logo";
 
 const items = [
-  { href: "/admin", label: "Overview", icon: LayoutGrid, exact: true },
-  { href: "/admin/events", label: "Events", icon: CalendarDays },
+  { href: "/admin", label: "Início", icon: LayoutGrid, exact: true },
+  { href: "/admin/events", label: "Eventos", icon: CalendarDays },
   { href: "/admin/playlists", label: "Playlists", icon: ListMusic },
-  { href: "/admin/songs", label: "Songs", icon: Disc3 },
+  { href: "/admin/songs", label: "Músicas", icon: Disc3 },
 ];
 
 export function AdminNav({ email }: { email: string }) {
@@ -47,7 +47,7 @@ export function AdminNav({ email }: { email: string }) {
         <div className="mt-auto border-t border-white/5 pt-4">
           <Link href="/admin/account" className="block truncate text-xs text-zinc-500 hover:text-white">{email}</Link>
           <button onClick={signOut} className="mt-2 flex items-center gap-2 text-sm text-zinc-400 hover:text-white">
-            <LogOut className="size-4" /> Sign out
+            <LogOut className="size-4" /> Sair
           </button>
         </div>
       </aside>
@@ -55,7 +55,7 @@ export function AdminNav({ email }: { email: string }) {
       {/* Mobile top bar + bottom tabs */}
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/5 bg-background/85 px-4 backdrop-blur-xl lg:hidden">
         <Link href="/admin"><Logo /></Link>
-        <button onClick={signOut} aria-label="Sign out" className="rounded-full p-2 text-zinc-400 hover:bg-white/5"><LogOut className="size-4" /></button>
+        <button onClick={signOut} aria-label="Sair" className="rounded-full p-2 text-zinc-400 hover:bg-white/5"><LogOut className="size-4" /></button>
       </header>
       <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-white/5 bg-charcoal-900/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
         {items.map(({ href, label, icon: Icon, exact }) => (

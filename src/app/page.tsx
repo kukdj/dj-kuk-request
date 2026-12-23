@@ -4,9 +4,9 @@ import { Logo, Equalizer } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 
 const steps = [
-  { icon: QrCode, title: "Scan", body: "Every event gets its own QR code. No app, no account." },
-  { icon: ListMusic, title: "Pick", body: "Search the DJ's crate by title, artist or genre — or suggest a new track." },
-  { icon: CreditCard, title: "Pay & follow", body: "Secure Stripe checkout, then watch your request go from review to played." },
+  { icon: QrCode, title: "Lê o QR", body: "Cada evento tem o seu QR code. Sem app, sem conta." },
+  { icon: ListMusic, title: "Escolhe", body: "Procura nas músicas do DJ por título, artista ou género — ou sugere uma nova." },
+  { icon: CreditCard, title: "Paga e acompanha", body: "Pagamento seguro com Stripe; depois segue o teu pedido até tocar." },
 ];
 
 export default function Home() {
@@ -15,26 +15,26 @@ export default function Home() {
       <header className="container flex h-20 items-center justify-between">
         <Logo />
         <Button asChild variant="ghost" size="sm">
-          <Link href="/admin">DJ login</Link>
+          <Link href="/admin">Entrar como DJ</Link>
         </Button>
       </header>
 
       <section className="container pb-24 pt-14 sm:pt-24">
         <div className="max-w-3xl animate-fade-up">
-          <p className="eyebrow flex items-center gap-3"><Equalizer className="text-white" /> Live song requests</p>
+          <p className="eyebrow flex items-center gap-3"><Equalizer className="text-white" /> Pedidos de música ao vivo</p>
           <h1 className="mt-6 font-display text-[clamp(2.6rem,8vw,5.5rem)] font-extrabold leading-[0.95] tracking-tight">
-            Your song.<br />
-            <span className="text-zinc-500">Next on the decks.</span>
+            A tua música.<br />
+            <span className="text-zinc-500">A seguir na cabine.</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg text-zinc-400">
-            DJ KUK REQUEST connects the crowd with the booth. Browse the set, request a track and follow it in real time.
+            O DJ KUK REQUEST liga a pista à cabine. Vê o set, pede uma música e acompanha-a em tempo real.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/e/friday-night">Try the demo event <ArrowRight /></Link>
+              <Link href="/e/friday-night">Experimentar o evento de demonstração <ArrowRight /></Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href="/admin">Open DJ dashboard</Link>
+              <Link href="/admin">Abrir o painel do DJ</Link>
             </Button>
           </div>
         </div>

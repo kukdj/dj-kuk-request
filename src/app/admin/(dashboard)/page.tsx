@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/admin/page-header";
 import { NotificationsCard } from "@/components/admin/notifications-card";
+import { AcceptingToggle } from "@/components/admin/accepting-toggle";
 
 export default async function Overview() {
   const supabase = await createClient();
@@ -26,15 +27,15 @@ export default async function Overview() {
     : formatPrice(0, "eur");
 
   const stats = [
-    { label: "Pending requests", value: pending.count ?? 0, icon: Inbox },
-    { label: "Songs in library", value: songs.count ?? 0, icon: Disc3 },
-    { label: "Events", value: events.count ?? 0, icon: CalendarDays },
-    { label: "Revenue (paid)", value: revenueLabel, icon: Wallet },
+    { label: "Pedidos por decidir", value: pending.count ?? 0, icon: Inbox },
+    { label: "Músicas na biblioteca", value: songs.count ?? 0, icon: Disc3 },
+    { label: "Eventos", value: events.count ?? 0, icon: CalendarDays },
+    { label: "Receita (pago)", value: revenueLabel, icon: Wallet },
   ];
 
   return (
     <div className="animate-fade-up">
-      <PageHeader eyebrow="Dashboard" title="Tonight at a glance" actions={<Button asChild><Link href="/admin/events/new">New event</Link></Button>} />
+      <PageHeader eyebrow="Painel" title="Esta noite num relance" actions={<Button asChild><Link href="/admin/events/new">Novo evento</Link></Button>} />
 
       <div className="mb-6"><NotificationsCard /></div>
 
@@ -48,23 +49,24 @@ export default async function Overview() {
         ))}
       </div>
 
-      <h2 className="mb-3 mt-10 font-display text-lg font-semibold">Recent events</h2>
+      <h2 className="mb-3 mt-10 font-display text-lg font-semibold">Eventos recentes</h2>
       <Card className="divide-y divide-white/5">
         {(events.data as EventRow[] | null)?.length ? (
           (events.data as EventRow[]).map((e) => (
-            <Link key={e.id} href={`/admin/events/${e.id}`} className="flex items-center justify-between gap-4 p-4 transition hover:bg-white/[0.02]">
-              <div className="min-w-0">
+            <div key={e.id} className="flex items-center justify-between gap-4 p-4 transition hover:bg-white/[0.02]">
+              <Link href={`/admin/events/${e.id}`} className="min-w-0 flex-1">
                 <p className="truncate font-medium">{e.name}</p>
                 <p className="truncate text-xs text-zinc-500">/e/{e.slug}</p>
-              </div>
+              </Link>
               <div className="flex items-center gap-3">
-                {e.is_active && e.accepting_requests ? <Badge variant="success">Live</Badge> : e.is_active ? <Badge variant="warning">Paused</Badge> : <Badge variant="muted">Hidden</Badge>}
-                <ArrowUpRight className="size-4 text-zinc-500" />
+                {e.is_active && e.accepting_requests ? <Badge variant="success">Ao vivo</Badge> : e.is_active ? <Badge variant="warning">Fechado</Badge> : <Badge variant="muted">Oculto</Badge>}
+                {e.is_active && <AcceptingToggle id={e.id} accepting={e.accepting_requests} size="sm" />}
+                <Link href={`/admin/events/${e.id}`} aria-label={`Abrir ${e.name}`}><ArrowUpRight className="size-4 text-zinc-500" /></Link>
               </div>
-            </Link>
+            </div>
           ))
         ) : (
-          <p className="p-8 text-center text-sm text-zinc-400">No events yet. Create one to get a QR code.</p>
+          <p className="p-8 text-center text-sm text-zinc-400">Ainda não há eventos. Cria um para teres o QR code.</p>
         )}
       </Card>
     </div>

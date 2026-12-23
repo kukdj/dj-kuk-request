@@ -33,7 +33,7 @@ export function EventQr({ url, slug }: { url: string; slug: string }) {
       <div className="mt-4 grid grid-cols-3 gap-2">
         <Button variant="secondary" size="sm" onClick={download}><Download /> PNG</Button>
         <Button variant="secondary" size="sm" onClick={copy}>{copied ? <Check /> : <Copy />} Link</Button>
-        <Button variant="secondary" size="sm" asChild><a href={url} target="_blank" rel="noreferrer"><ExternalLink /> Open</a></Button>
+        <Button variant="secondary" size="sm" asChild><a href={url} target="_blank" rel="noreferrer"><ExternalLink /> Abrir</a></Button>
       </div>
     </div>
   );

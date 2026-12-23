@@ -38,7 +38,7 @@ export function EventForm({ event, playlists }: { event?: EventRow; playlists: {
       suggestionPrice: event ? event.suggestion_price_cents / 100 : 1,
       currency: (event?.currency as EventFormInput["currency"]) ?? "eur",
       isActive: event?.is_active ?? true,
-      acceptingRequests: event?.accepting_requests ?? true,
+      acceptingRequests: event?.accepting_requests ?? false,
     },
   });
   const { register, formState: { errors, isSubmitting } } = form;
@@ -54,7 +54,7 @@ export function EventForm({ event, playlists }: { event?: EventRow; playlists: {
 
   async function onDelete() {
     if (!event) return;
-    const typed = window.prompt(`Type "${event.slug}" to delete this event and all its requests.`);
+    const typed = window.prompt(`Escreve "${event.slug}" para apagar este evento e todos os pedidos.`);
     if (typed !== event.slug) return;
     const res = await deleteEvent(event.id);
     if (!res.ok) return setError(res.error);
@@ -64,53 +64,53 @@ export function EventForm({ event, playlists }: { event?: EventRow; playlists: {
   // Submit raw values: the server action re-validates with the same schema.
   return (
     <form onSubmit={form.handleSubmit(() => onSubmit(form.getValues()))} className="grid gap-5 sm:grid-cols-2" noValidate>
-      <Field label="Event name" htmlFor="name" error={errors.name?.message} className="sm:col-span-2">
+      <Field label="Nome do evento" htmlFor="name" error={errors.name?.message} className="sm:col-span-2">
         <Input id="name" {...register("name", {
           onChange: (e) => { if (!event && !form.getFieldState("slug").isDirty) form.setValue("slug", slugify(e.target.value)); },
         })} />
       </Field>
-      <Field label="Public link" htmlFor="slug" error={errors.slug?.message} hint="Used in the QR code: /e/your-slug">
+      <Field label="Link público" htmlFor="slug" error={errors.slug?.message} hint="Usado no QR code: /e/o-teu-link">
         <Input id="slug" {...register("slug")} />
       </Field>
-      <Field label="DJ name" htmlFor="djName" error={errors.djName?.message}>
+      <Field label="Nome do DJ" htmlFor="djName" error={errors.djName?.message}>
         <Input id="djName" {...register("djName")} />
       </Field>
-      <Field label="Tagline" htmlFor="tagline" error={errors.tagline?.message} className="sm:col-span-2">
-        <Input id="tagline" placeholder="Your song. Your moment." {...register("tagline")} />
+      <Field label="Frase" htmlFor="tagline" error={errors.tagline?.message} className="sm:col-span-2">
+        <Input id="tagline" placeholder="A tua música. O teu momento." {...register("tagline")} />
       </Field>
-      <Field label="Venue" htmlFor="venue" error={errors.venue?.message}>
+      <Field label="Local" htmlFor="venue" error={errors.venue?.message}>
         <Input id="venue" {...register("venue")} />
       </Field>
-      <Field label="Starts at" htmlFor="startsAt" error={errors.startsAt?.message}>
+      <Field label="Começa às" htmlFor="startsAt" error={errors.startsAt?.message}>
         <Input id="startsAt" type="datetime-local" {...register("startsAt")} />
       </Field>
       <Field label="Playlist" htmlFor="playlistId" error={errors.playlistId?.message} className="sm:col-span-2"
-        hint={playlists.length ? "Songs guests can request" : "Create a playlist first to let guests browse songs"}>
+        hint={playlists.length ? "Músicas que os convidados podem pedir" : "Cria primeiro uma playlist para os convidados verem músicas"}>
         <Select id="playlistId" {...register("playlistId")}>
-          <option value="">No playlist (suggestions only)</option>
+          <option value="">Sem playlist (só sugestões)</option>
           {playlists.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </Select>
       </Field>
-      <Field label="Request price" htmlFor="requestPrice" error={errors.requestPrice?.message}>
+      <Field label="Preço do pedido" htmlFor="requestPrice" error={errors.requestPrice?.message}>
         <Input id="requestPrice" type="number" step="0.5" min="0" inputMode="decimal" {...register("requestPrice")} />
       </Field>
-      <Field label="Suggestion price" htmlFor="suggestionPrice" error={errors.suggestionPrice?.message}>
+      <Field label="Preço da sugestão" htmlFor="suggestionPrice" error={errors.suggestionPrice?.message}>
         <Input id="suggestionPrice" type="number" step="0.5" min="0" inputMode="decimal" {...register("suggestionPrice")} />
       </Field>
-      <Field label="Currency" htmlFor="currency">
+      <Field label="Moeda" htmlFor="currency">
         <Select id="currency" {...register("currency")}>
           <option value="eur">EUR €</option><option value="usd">USD $</option><option value="gbp">GBP £</option><option value="brl">BRL R$</option>
         </Select>
       </Field>
       <div className="flex flex-col justify-end gap-3 pb-1">
-        <label className="flex items-center gap-3 text-sm"><input type="checkbox" className="size-4 accent-white" {...register("isActive")} /> Event page visible</label>
-        <label className="flex items-center gap-3 text-sm"><input type="checkbox" className="size-4 accent-white" {...register("acceptingRequests")} /> Accepting requests</label>
+        <label className="flex items-center gap-3 text-sm"><input type="checkbox" className="size-4 accent-white" {...register("isActive")} /> Página do evento visível</label>
+        <label className="flex items-center gap-3 text-sm"><input type="checkbox" className="size-4 accent-white" {...register("acceptingRequests")} /> Pedidos abertos</label>
       </div>
 
       <div className="flex flex-wrap items-center gap-3 pt-2 sm:col-span-2">
-        <Button type="submit" disabled={isSubmitting}>{isSubmitting && <Loader2 className="animate-spin" />}{event ? "Save changes" : "Create event"}</Button>
-        {event && <Button type="button" variant="ghost" className="text-red-400" onClick={onDelete}><Trash2 /> Delete</Button>}
-        {saved && <span className="text-sm text-emerald-400">Saved</span>}
+        <Button type="submit" disabled={isSubmitting}>{isSubmitting && <Loader2 className="animate-spin" />}{event ? "Guardar alterações" : "Criar evento"}</Button>
+        {event && <Button type="button" variant="ghost" className="text-red-400" onClick={onDelete}><Trash2 /> Apagar</Button>}
+        {saved && <span className="text-sm text-emerald-400">Guardado</span>}
         {error && <span className="text-sm text-red-400" role="alert">{error}</span>}
       </div>
     </form>

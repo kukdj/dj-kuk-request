@@ -51,7 +51,7 @@ export async function deletePlaylist(id: string): Promise<ActionResult> {
 
 export async function addSongsToPlaylist(playlistId: string, songIds: string[]): Promise<ActionResult> {
   if (!uuid.safeParse(playlistId).success || !z.array(uuid).max(500).safeParse(songIds).success) {
-    return { ok: false, error: "Invalid input" };
+    return { ok: false, error: "Dados inválidos" };
   }
   try {
     const { supabase } = await requireUser();
@@ -88,7 +88,7 @@ export async function removeSongFromPlaylist(playlistId: string, songId: string)
 /** Persist a full new order for the playlist (song ids top to bottom). */
 export async function reorderPlaylist(playlistId: string, orderedSongIds: string[]): Promise<ActionResult> {
   if (!uuid.safeParse(playlistId).success || !z.array(uuid).max(2000).safeParse(orderedSongIds).success) {
-    return { ok: false, error: "Invalid input" };
+    return { ok: false, error: "Dados inválidos" };
   }
   try {
     const { supabase } = await requireUser();

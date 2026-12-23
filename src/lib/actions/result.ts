@@ -2,9 +2,9 @@ export type ActionResult<T = undefined> = { ok: true; data?: T } | { ok: false; 
 
 export function errorMessage(e: unknown): string {
   if (e && typeof e === "object" && "code" in e && (e as { code?: string }).code === "23505") {
-    return "That slug is already taken";
+    return "Esse link já está a ser usado";
   }
   if (e instanceof Error) return e.message;
   if (e && typeof e === "object" && "message" in e) return String((e as { message: unknown }).message);
-  return "Something went wrong";
+  return "Algo correu mal";
 }

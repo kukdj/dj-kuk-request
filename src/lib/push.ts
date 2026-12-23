@@ -22,14 +22,13 @@ export type PushPayload = {
   data?: { url?: string; requestId?: string; actions?: boolean };
 };
 
-/** Sends to every device the DJ enabled. Expired subscriptions are removed. */
-export async function pushToOwner(ownerId: string, payload: PushPayload) {
-  if (!configure()) return { sent: 0 };
-  const db = createAdminClient();
-  const { data: subs } = await db.from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("owner_id", ownerId);
+type Subscription = { id: string; endpoint: string; p256dh: string; auth: string };
+
+/** Sends one payload to each subscription; calls onGone for expired ones. */
+async function sendToAll(subs: Subscription[], payload: PushPayload, onGone: (id: string) => PromiseLike<unknown>) {
   let sent = 0;
   await Promise.all(
-    (subs ?? []).map(async (s) => {
+    subs.map(async (s) => {
       try {
         await sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
@@ -38,14 +37,42 @@ export async function pushToOwner(ownerId: string, payload: PushPayload) {
         );
         sent++;
       } catch (e) {
-        if (e instanceof WebPushError && (e.statusCode === 404 || e.statusCode === 410)) {
-          await db.from("push_subscriptions").delete().eq("id", s.id);
-        } else {
-          console.error("Push failed", e);
-        }
+        if (e instanceof WebPushError && (e.statusCode === 404 || e.statusCode === 410)) await onGone(s.id);
+        else console.error("Push failed", e);
       }
     }),
   );
+  return sent;
+}
+
+/** Sends to every device the DJ enabled. Expired subscriptions are removed. */
+export async function pushToOwner(ownerId: string, payload: PushPayload) {
+  if (!configure()) return { sent: 0 };
+  const db = createAdminClient();
+  const { data: subs } = await db.from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("owner_id", ownerId);
+  const sent = await sendToAll(subs ?? [], payload, (id) => db.from("push_subscriptions").delete().eq("id", id));
+  return { sent };
+}
+
+/** Tells every guest who asked that the event is now taking requests. One-shot: watchers are removed. */
+export async function notifyEventOpened(eventId: string) {
+  if (!configure()) return { sent: 0 };
+  const db = createAdminClient();
+  const { data: event } = await db.from("events").select("name, slug, dj_name, is_active").eq("id", eventId).maybeSingle();
+  if (!event?.is_active) return { sent: 0 };
+  const { data: subs } = await db.from("event_watchers").select("id, endpoint, p256dh, auth").eq("event_id", eventId).limit(5000);
+  if (!subs?.length) return { sent: 0 };
+  const sent = await sendToAll(
+    subs,
+    {
+      title: "Já podes pedir músicas! 🎶",
+      body: `${event.dj_name} abriu os pedidos em ${event.name}. Toca para escolher a tua.`,
+      tag: `open-${event.slug}`,
+      data: { url: `/e/${event.slug}?aberto=1` },
+    },
+    async () => {},
+  );
+  await db.from("event_watchers").delete().in("id", subs.map((s) => s.id));
   return { sent };
 }
 

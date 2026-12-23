@@ -7,7 +7,7 @@ import { RequestExperience } from "@/components/public/request-experience";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ canceled?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ canceled?: string; aberto?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const event = await getPublicEvent((await params).slug);
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function EventPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { canceled } = await searchParams;
+  const { canceled, aberto } = await searchParams;
   const event = await getPublicEvent(slug);
   if (!event) notFound();
   const songs = await getEventSongs(event.playlist_id);
@@ -54,6 +54,7 @@ export default async function EventPage({ params, searchParams }: Props) {
         }}
         songs={songs}
         canceled={canceled === "1"}
+        justOpened={aberto === "1"}
       />
     </main>
   );

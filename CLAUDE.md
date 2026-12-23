@@ -39,14 +39,14 @@ supabase db push --remote --yes      # apply new files in supabase/migrations/
 - **Decisions:** `src/lib/requests/decide.ts`. Declining a paid request refunds that request's amount through Stripe (idempotent), and refunded requests can't be reopened.
 - **Notifications:** web push (VAPID keys in env), `public/sw.js` with "Aceitar" / "Recusar e reembolsar" actions → `/api/admin/requests/[id]`.
 - **Import:** `/admin/playlists/import` reads audio tags in the browser (`music-metadata`). Audio files are never uploaded. Genre mapping is in `src/lib/import/genre-map.ts`.
+- **Opening requests:** new events start closed. The DJ taps "Começar pedidos" (`src/components/admin/accepting-toggle.tsx`) on the dashboard, the event list or the event page. Guests see a welcome screen with "Pedir música" (`src/components/public/welcome.tsx`); while requests are closed they can tap "Avisa-me quando abrir" (web push, stored in `event_watchers`, sent once and then deleted) and the open page checks `/api/events/[slug]` and shows an alert as soon as requests open.
 - Supabase returns at most 1000 rows per query: use `fetchAll` from `src/lib/supabase/paginate.ts` for lists.
 
 ## Language
-- The customer-facing UI is European Portuguese (pt-PT). The DJ queue, import and notifications are Portuguese too; other admin screens are still in English.
-- Talk to the owner in Portuguese.
+- Everything is European Portuguese (pt-PT): guest pages and all admin screens. Genre values stay in English in the DB; show them with `genreLabel()` from `src/lib/genres.ts`.
+- Talk to the owner in Portuguese, including questions and command descriptions.
 
 ## Ideas not done yet
 - Extra genres (Kizomba, Português, Brasileira, Rock): the genre list is a DB enum plus `src/lib/genres.ts`
 - Supabase Realtime instead of polling, drag-and-drop playlist ordering
 - Switch Stripe to live keys once the account is activated (same flow: new key in `.env.local` + `vercel env add`)
-- Translate the remaining admin screens

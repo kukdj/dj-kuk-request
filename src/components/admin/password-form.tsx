@@ -13,10 +13,10 @@ import { Field } from "@/components/ui/label";
 
 const schema = z
   .object({
-    password: z.string().min(10, "At least 10 characters").max(72),
+    password: z.string().min(10, "Pelo menos 10 caracteres").max(72),
     confirm: z.string(),
   })
-  .refine((v) => v.password === v.confirm, { message: "Passwords don’t match", path: ["confirm"] });
+  .refine((v) => v.password === v.confirm, { message: "As palavras-passe não coincidem", path: ["confirm"] });
 type Values = z.infer<typeof schema>;
 
 export function PasswordForm({ setup }: { setup: boolean }) {
@@ -36,16 +36,16 @@ export function PasswordForm({ setup }: { setup: boolean }) {
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
-      <Field label="New password" htmlFor="pw" error={form.formState.errors.password?.message}>
+      <Field label="Nova palavra-passe" htmlFor="pw" error={form.formState.errors.password?.message}>
         <Input id="pw" type="password" autoComplete="new-password" {...form.register("password")} />
       </Field>
-      <Field label="Confirm password" htmlFor="pw2" error={form.formState.errors.confirm?.message}>
+      <Field label="Confirmar palavra-passe" htmlFor="pw2" error={form.formState.errors.confirm?.message}>
         <Input id="pw2" type="password" autoComplete="new-password" {...form.register("confirm")} />
       </Field>
       {error && <p className="text-sm text-red-400" role="alert">{error}</p>}
-      {done && !setup && <p className="text-sm text-emerald-400">Password updated</p>}
+      {done && !setup && <p className="text-sm text-emerald-400">Palavra-passe atualizada</p>}
       <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-        {form.formState.isSubmitting && <Loader2 className="animate-spin" />} Save password
+        {form.formState.isSubmitting && <Loader2 className="animate-spin" />} Guardar palavra-passe
       </Button>
     </form>
   );

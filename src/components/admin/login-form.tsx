@@ -19,7 +19,7 @@ export function LoginForm({ next }: { next: string }) {
   async function onSubmit(values: LoginInput) {
     setError(null);
     const { error } = await createClient().auth.signInWithPassword(values);
-    if (error) return setError("Invalid email or password");
+    if (error) return setError("Email ou palavra-passe incorretos");
     router.replace(next);
     router.refresh();
   }
@@ -29,12 +29,12 @@ export function LoginForm({ next }: { next: string }) {
       <Field label="Email" htmlFor="email" error={form.formState.errors.email?.message}>
         <Input id="email" type="email" autoComplete="email" {...form.register("email")} />
       </Field>
-      <Field label="Password" htmlFor="password" error={form.formState.errors.password?.message}>
+      <Field label="Palavra-passe" htmlFor="password" error={form.formState.errors.password?.message}>
         <Input id="password" type="password" autoComplete="current-password" {...form.register("password")} />
       </Field>
       {error && <p className="text-sm text-red-400" role="alert">{error}</p>}
       <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-        {form.formState.isSubmitting && <Loader2 className="animate-spin" />} Sign in
+        {form.formState.isSubmitting && <Loader2 className="animate-spin" />} Entrar
       </Button>
     </form>
   );

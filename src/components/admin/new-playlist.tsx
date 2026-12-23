@@ -22,26 +22,26 @@ export function NewPlaylist() {
   async function onSubmit() {
     setError(null);
     const res = await createPlaylist(form.getValues());
-    if (!res.ok || !res.data) return setError(res.ok ? "Failed" : res.error);
+    if (!res.ok || !res.data) return setError(res.ok ? "Falhou" : res.error);
     setOpen(false);
     router.push(`/admin/playlists/${res.data.id}`);
   }
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild><Button><Plus /> New playlist</Button></SheetTrigger>
+      <SheetTrigger asChild><Button><Plus /> Nova playlist</Button></SheetTrigger>
       <SheetContent side="center" className="p-6 sm:p-8">
-        <SheetTitle className="font-display text-2xl font-bold">New playlist</SheetTitle>
+        <SheetTitle className="font-display text-2xl font-bold">Nova playlist</SheetTitle>
         <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
-          <Field label="Name" htmlFor="pl-name" error={form.formState.errors.name?.message}>
+          <Field label="Nome" htmlFor="pl-name" error={form.formState.errors.name?.message}>
             <Input id="pl-name" {...form.register("name")} />
           </Field>
-          <Field label="Description" htmlFor="pl-desc">
+          <Field label="Descrição" htmlFor="pl-desc">
             <Textarea id="pl-desc" {...form.register("description")} />
           </Field>
           {error && <p className="text-sm text-red-400">{error}</p>}
           <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting && <Loader2 className="animate-spin" />} Create
+            {form.formState.isSubmitting && <Loader2 className="animate-spin" />} Criar
           </Button>
         </form>
       </SheetContent>

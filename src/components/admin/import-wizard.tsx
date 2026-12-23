@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, FolderOpen, Loader2, Music, Upload } from "lucide-react";
-import { GENRES, type Genre } from "@/lib/genres";
+import { GENRES, genreLabel, type Genre } from "@/lib/genres";
 import { importBatch, type ImportRow } from "@/lib/actions/import";
 import { mapGenre, parseFilename, songKey } from "@/lib/import/genre-map";
 import { createClient } from "@/lib/supabase/client";
@@ -323,7 +323,7 @@ export function ImportWizard({
             e.target.value = "";
           }}>
             <option value="">Escolher…</option>
-            {GENRES.map((g) => <option key={g} value={g}>{g}</option>)}
+            {GENRES.map((g) => <option key={g} value={g}>{genreLabel(g)}</option>)}
           </Select>
           <Button size="sm" variant="ghost" onClick={() => setTracks((ts) => ts.map((t) => ({ ...t, selected: !ts.every((x) => x.selected) })))}>
             {tracks.every((t) => t.selected) ? "Desmarcar todas" : "Marcar todas"}
@@ -349,7 +349,7 @@ export function ImportWizard({
               onChange={(e) => update(t.id, { genre: e.target.value as Genre, genreGuessed: false })}
               aria-label="Género"
             >
-              {GENRES.map((g) => <option key={g} value={g}>{g}</option>)}
+              {GENRES.map((g) => <option key={g} value={g}>{genreLabel(g)}</option>)}
             </Select>
             <span className="hidden w-14 shrink-0 text-right text-xs tabular-nums text-zinc-500 md:block">{t.bpm ? `${t.bpm} BPM` : "—"}</span>
             {t.inLibrary && <span className="hidden shrink-0 text-xs text-zinc-500 lg:block">já existe</span>}

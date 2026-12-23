@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/supabase/server";
 import { eventSchema, type EventFormInput } from "@/lib/validations";
 import type { RequestStatus } from "@/lib/types";
 import { decideRequest } from "@/lib/requests/decide";
+import { notifyEventOpened } from "@/lib/push";
 import { errorMessage, type ActionResult } from "./result";
 
 const toRow = (v: z.infer<typeof eventSchema>) => ({
@@ -42,8 +43,12 @@ export async function updateEvent(id: string, input: EventFormInput): Promise<Ac
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   try {
     const { supabase } = await requireUser();
+    const { data: before } = await supabase.from("events").select("accepting_requests").eq("id", id).maybeSingle();
     const { error } = await supabase.from("events").update(toRow(parsed.data)).eq("id", id);
     if (error) throw error;
+    if (parsed.data.acceptingRequests && before && !before.accepting_requests) {
+      await notifyEventOpened(id).catch((e) => console.error("Notify watchers failed", e));
+    }
     revalidatePath(`/admin/events/${id}`);
     revalidatePath("/admin/events");
     return { ok: true };
@@ -64,13 +69,19 @@ export async function deleteEvent(id: string): Promise<ActionResult> {
   }
 }
 
-export async function toggleAccepting(id: string, accepting: boolean): Promise<ActionResult> {
+export async function toggleAccepting(id: string, accepting: boolean): Promise<ActionResult<{ notified: number }>> {
   try {
     const { supabase } = await requireUser();
     const { error } = await supabase.from("events").update({ accepting_requests: accepting }).eq("id", id);
     if (error) throw error;
+    let notified = 0;
+    if (accepting) {
+      notified = (await notifyEventOpened(id).catch((e) => { console.error("Notify watchers failed", e); return { sent: 0 }; })).sent;
+    }
     revalidatePath(`/admin/events/${id}`);
-    return { ok: true };
+    revalidatePath("/admin/events");
+    revalidatePath("/admin");
+    return { ok: true, data: { notified } };
   } catch (e) {
     return { ok: false, error: errorMessage(e) };
   }

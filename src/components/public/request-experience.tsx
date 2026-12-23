@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, ListMusic, Loader2, Lightbulb, Plus, Receipt, Search, Trash2, X } from "lucide-react";
-import { GENRES, type Genre } from "@/lib/genres";
+import { GENRES, genreLabel, type Genre } from "@/lib/genres";
 import type { PublicSong } from "@/lib/types";
 import { suggestionSchema, type SuggestionInput } from "@/lib/validations";
 import { cn, formatPrice } from "@/lib/utils";
@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { OpenAlert, Welcome, useEventStatus } from "@/components/public/welcome";
 
 type Suggestion = { title: string; artist: string; genre: Genre };
 type EventInfo = {
@@ -46,7 +47,17 @@ function useStoredState<T>(key: string, initial: T) {
   return [value, setValue] as const;
 }
 
-export function RequestExperience({ event, songs, canceled }: { event: EventInfo; songs: PublicSong[]; canceled: boolean }) {
+export function RequestExperience({
+  event,
+  songs,
+  canceled,
+  justOpened,
+}: {
+  event: EventInfo;
+  songs: PublicSong[];
+  canceled: boolean;
+  justOpened: boolean;
+}) {
   const [query, setQuery] = useState("");
   const [genre, setGenre] = useState<Genre | "Todos">("Todos");
   const [queue, setQueue] = useStoredState<string[]>(`djkuk:queue:${event.slug}`, []);
@@ -72,12 +83,64 @@ export function RequestExperience({ event, songs, canceled }: { event: EventInfo
   const total = queuedSongs.length * event.requestPriceCents + suggestions.length * event.suggestionPriceCents;
   const price = (c: number) => (c === 0 ? "Grátis" : formatPrice(c, event.currency));
 
+  // Welcome screen: shown until the guest taps "Pedir música" (remembered for this visit).
+  const startedKey = `djkuk:started:${event.slug}`;
+  const [started, setStarted] = useState<boolean | null>(null);
+  useEffect(() => {
+    let value = canceled;
+    try {
+      value ||= sessionStorage.getItem(startedKey) === "1";
+      value ||= JSON.parse(localStorage.getItem(`djkuk:queue:${event.slug}`) ?? "[]").length > 0;
+      value ||= JSON.parse(localStorage.getItem(`djkuk:suggest:${event.slug}`) ?? "[]").length > 0;
+    } catch {}
+    setStarted(value);
+  }, [startedKey, event.slug, canceled]);
+
+  function start() {
+    try { sessionStorage.setItem(startedKey, "1"); } catch {}
+    setStarted(true);
+    setAlertOpen(false);
+    requestAnimationFrame(() => listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
+
+  // Live status: refresh when the DJ opens/closes requests and alert the guest when they open.
+  useEventStatus(event.slug, event.acceptingRequests);
+  const [alertOpen, setAlertOpen] = useState(justOpened && event.acceptingRequests);
+  const wasAccepting = useRef(event.acceptingRequests);
+  useEffect(() => {
+    if (!wasAccepting.current && event.acceptingRequests) setAlertOpen(true);
+    if (!event.acceptingRequests) setAlertOpen(false);
+    wasAccepting.current = event.acceptingRequests;
+  }, [event.acceptingRequests]);
+  const listRef = useRef<HTMLDivElement>(null);
+
   function toggle(id: string) {
     setQueue((q) => (q.includes(id) ? q.filter((x) => x !== id) : q.length >= MAX_SONGS ? q : [...q, id]));
   }
 
+  const alert = alertOpen && <OpenAlert onStart={start} onClose={() => setAlertOpen(false)} />;
+
+  // Before we know (first paint), show the welcome screen: it is what most guests see.
+  if (!started) {
+    return (
+      <>
+        {alert}
+        <Welcome slug={event.slug} accepting={event.acceptingRequests} priceLabel={price(event.requestPriceCents)} onStart={start} />
+      </>
+    );
+  }
+
   return (
     <>
+      {alert}
+      <div ref={listRef} className="scroll-mt-4" />
+      {!event.acceptingRequests && (
+        <div className="container">
+          <p className="mb-4 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-zinc-300">
+            Os pedidos ainda estão fechados. Podes ver as músicas; avisamos-te aqui quando o DJ abrir.
+          </p>
+        </div>
+      )}
       {canceled && (
         <div className="container">
           <p className="mb-4 rounded-xl border border-amber-400/20 bg-amber-400/5 px-4 py-3 text-sm text-amber-200">
@@ -134,7 +197,7 @@ export function RequestExperience({ event, songs, canceled }: { event: EventInfo
                   genre === g ? "border-white bg-white text-black" : "border-white/10 text-zinc-300 hover:border-white/30",
                 )}
               >
-                {g}
+                {g === "Todos" ? g : genreLabel(g)}
               </button>
             ))}
           </div>
@@ -166,7 +229,7 @@ export function RequestExperience({ event, songs, canceled }: { event: EventInfo
                       <span className="block truncate font-medium">{song.title}</span>
                       <span className="block truncate text-sm text-zinc-400">{song.artist}</span>
                       <span className="mt-1 block text-[11px] uppercase tracking-wider text-zinc-500">
-                        {song.genre}{song.bpm ? ` · ${song.bpm} BPM` : ""}
+                        {genreLabel(song.genre)}{song.bpm ? ` · ${song.bpm} BPM` : ""}
                       </span>
                     </span>
                     <span
@@ -301,7 +364,7 @@ function SuggestSheet({
           </Field>
           <Field label="Género" htmlFor="sg-genre">
             <Select id="sg-genre" {...form.register("genre")}>
-              {GENRES.map((g) => <option key={g} value={g}>{g}</option>)}
+              {GENRES.map((g) => <option key={g} value={g}>{genreLabel(g)}</option>)}
             </Select>
           </Field>
           <Button type="submit" className="w-full" disabled={full}>
