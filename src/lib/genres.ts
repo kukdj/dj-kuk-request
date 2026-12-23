@@ -10,6 +10,10 @@ export const GENRES = [
   "90s",
   "2000s",
   "Latin",
+  "Kizomba",
+  "Portuguese",
+  "Brazilian",
+  "Rock",
   "Other",
 ] as const;
 
@@ -22,6 +26,8 @@ const LABELS: Partial<Record<Genre, string>> = {
   "90s": "Anos 90",
   "2000s": "Anos 2000",
   Latin: "Latina",
+  Portuguese: "Português",
+  Brazilian: "Brasileira",
   Other: "Outro",
 };
 export const genreLabel = (g: string) => LABELS[g as Genre] ?? g;

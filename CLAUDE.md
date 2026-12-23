@@ -43,10 +43,9 @@ supabase db push --remote --yes      # apply new files in supabase/migrations/
 - Supabase returns at most 1000 rows per query: use `fetchAll` from `src/lib/supabase/paginate.ts` for lists.
 
 ## Language
-- Everything is European Portuguese (pt-PT): guest pages and all admin screens. Genre values stay in English in the DB; show them with `genreLabel()` from `src/lib/genres.ts`.
+- Everything is European Portuguese (pt-PT): guest pages and all admin screens. Genre values stay in English in the DB; show them with `genreLabel()` from `src/lib/genres.ts`. Adding a genre = new `alter type public.genre add value` migration + `GENRES`/labels in `src/lib/genres.ts` + a rule in `src/lib/import/genre-map.ts`.
 - Talk to the owner in Portuguese, including questions and command descriptions.
 
 ## Ideas not done yet
-- Extra genres (Kizomba, Português, Brasileira, Rock): the genre list is a DB enum plus `src/lib/genres.ts`
 - Supabase Realtime instead of polling, drag-and-drop playlist ordering
 - Switch Stripe to live keys once the account is activated (same flow: new key in `.env.local` + `vercel env add`)

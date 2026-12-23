@@ -3,6 +3,10 @@ import type { Genre } from "@/lib/genres";
 const norm = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 const RULES: [RegExp, Genre][] = [
+  [/kizomba|\bzouk|semba|tarraxinha|tarraxa|\bghetto zouk|urban kiz/, "Kizomba"],
+  [/fado|pimba|portugues|portuguese|musica portuguesa|popular portuguesa|\bpt\b/, "Portuguese"],
+  [/brasil|brazil|\bmpb\b|sertanejo|samba|pagode|\baxe\b|forro|funk carioca|baile funk|funk brasileiro|bossa|piseiro|arrocha/, "Brazilian"],
+  [/rock|metal|punk|grunge|\bindie\b|alternative|alternativo/, "Rock"],
   [/afro/, "Afro House"],
   [/melodic/, "Melodic House"],
   [/progressive/, "Progressive House"],
